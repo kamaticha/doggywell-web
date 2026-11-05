@@ -1,0 +1,59 @@
+# ====== Python ======
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# ====== Environment ======
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# ====== Database ======
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+doggywell.db
+
+# ====== IDE ======
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ====== macOS ======
+.DS_Store
+.AppleDouble
+.LSOverride
+~$*
+
+# ====== Logs ======
+*.log
+logs/
+
+# ====== Node (frontend may not need but just in case) ======
+node_modules/
+npm-debug.log
+
+# ====== Office backup files ======
+~$*.docx
+~$*.xlsx
+~$*.pptx
+
+# ====== uploads / tmp ======
+uploads/
+tmp/

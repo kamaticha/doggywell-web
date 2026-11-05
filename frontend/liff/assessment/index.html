@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ประเมินอาการ — DOGGYWELL</title>
+  <link rel="stylesheet" href="../shared/style.css">
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js" defer></script>
+</head>
+<body>
+<header class="app-header">
+  <span class="emoji">🩺</span>
+  <h1>ประเมินอาการเบื้องต้น</h1>
+</header>
+<main>
+  <div id="loading" class="loading">กำลังโหลด...</div>
+
+  <!-- Step 1: Pick a dog -->
+  <div id="step-dog" class="card hidden">
+    <h2>เลือกน้องหมาที่ต้องการประเมิน</h2>
+    <select id="dog-select"></select>
+  </div>
+
+  <!-- Step 2: Describe symptoms -->
+  <div id="step-text" class="card hidden">
+    <h2>เล่าอาการของน้องหมา</h2>
+    <p class="muted">พิมพ์อธิบายอาการที่สังเกตเห็น เช่น "อ้วก 3 ครั้ง ท้องเสียมีเลือดปน ซึมมาก"</p>
+    <textarea id="symptom-text" rows="4" placeholder="พิมพ์ที่นี่..."></textarea>
+    <button class="btn" id="btn-start">▶️ เริ่มประเมิน</button>
+  </div>
+
+  <!-- Step 3: Dialogue chat window -->
+  <div id="step-chat" class="hidden">
+    <div class="chat-window" id="chat-window"></div>
+    <div id="quick-reply" class="quick-reply hidden"></div>
+    <input id="free-text" type="text" placeholder="หรือพิมพ์ข้อมูลเพิ่มเติม..." class="hidden">
+  </div>
+
+  <!-- Step 4: Result -->
+  <div id="step-result" class="hidden">
+    <div id="result-banner" class="triage-banner"></div>
+    <div class="card" id="result-card"></div>
+    <button class="btn" onclick="location.reload()">🔄 ประเมินใหม่</button>
+    <a class="btn secondary" href="../findvet/">🏥 หาคลินิกใกล้ฉัน</a>
+    <a class="btn secondary" href="../history/">📋 ดูประวัติ</a>
+  </div>
+</main>
+
+<script>window.DW_LIFF_ID = "LIFF_ID_ASSESSMENT_HERE";</script>
+<script src="../shared/api.js"></script>
+<script>
+(async function () {
+  await DW.init();
+  const { $, html } = DW.els;
+  let sessionId = null;
+  let currentDogId = null;
+
+  // ------- Step 1: Load dogs -------
+  const dogs = await DW.api.get("/api/dogs");
+  $("#loading").classList.add("hidden");
+
+  if (dogs.length === 0) {
+    document.querySelector("main").innerHTML = `
+      <div class="card empty"><div class="emoji">🐕</div>
+      <p>ยังไม่มีข้อมูลน้องหมาในระบบ</p>
+      <a class="btn" href="../profile/">เพิ่มน้องหมา</a></div>`;
+    return;
+  }
+
+  const sel = $("#dog-select");
+  sel.innerHTML = dogs.map(d => `<option value="${d.id}">${d.name} (${d.breed || 'ไม่ระบุพันธุ์'})</option>`).join("");
+  currentDogId = dogs[0].id;
+  sel.onchange = () => currentDogId = parseInt(sel.value);
+  $("#step-dog").classList.remove("hidden");
+  $("#step-text").classList.remove("hidden");
+
+  // ------- Step 2: Start -------
+  const chat = $("#chat-window");
+
+  function addBubble(text, who = "bot") {
+    const div = document.createElement("div");
+    div.className = "bubble " + who;
+    div.textContent = text;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function renderQuickReply(items) {
+    const qr = $("#quick-reply");
+    if (!items || items.length === 0) { qr.classList.add("hidden"); return; }
+    qr.innerHTML = "";
+    items.forEach(it => {
+      const b = document.createElement("button");
+      b.textContent = it.label;
+      b.onclick = () => handleAnswer(it.question_code, it.value, it.label);
+      qr.appendChild(b);
+    });
+    qr.classList.remove("hidden");
+  }
+
+  function renderResult(step) {
+    $("#step-chat").classList.add("hidden");
+    $("#step-result").classList.remove("hidden");
+    const d = step.data || {};
+    const meta = DW.triage.meta(d.triage_level || "GREEN");
+    $("#result-banner").className = "triage-banner " + meta.cls;
+    $("#result-banner").textContent = `${meta.emoji} ${meta.label}`;
+    $("#result-card").innerHTML = `
+      <h3>${d.disease || 'ไม่ระบุโรค'}</h3>
+      <p>${(d.symptoms || []).map(s => `<span class="chip">${s}</span>`).join(" ")}</p>
+      <p style="margin-top:12px;">${d.recommendation || ''}</p>
+      <p class="muted" style="margin-top:12px;font-size:11px;">Rule: ${d.rule_code || '-'}</p>`;
+  }
+
+  async function handleStep(step) {
+    if (step.session_id) sessionId = step.session_id;
+    if (step.kind === "question") {
+      addBubble(step.text, "bot");
+      renderQuickReply(step.quick_reply);
+    } else if (step.kind === "result") {
+      renderResult(step);
+    } else {
+      addBubble(step.text, "bot");
+    }
+  }
+
+  async function handleAnswer(question_code, value, label) {
+    addBubble(label, "user");
+    renderQuickReply([]);
+    const step = await DW.api.post("/api/assessments/answer", {
+      session_id: sessionId, question_code, value });
+    handleStep(step);
+  }
+
+  $("#btn-start").onclick = async () => {
+    const txt = $("#symptom-text").value.trim();
+    if (!txt) { alert("กรุณาพิมพ์อาการ"); return; }
+    $("#step-dog").classList.add("hidden");
+    $("#step-text").classList.add("hidden");
+    $("#step-chat").classList.remove("hidden");
+    addBubble(txt, "user");
+    try {
+      const step = await DW.api.post("/api/assessments/start", {
+        line_user_id: DW.user.userId, dog_id: currentDogId, text: txt });
+      handleStep(step);
+    } catch (e) { alert("เริ่มประเมินไม่สำเร็จ: " + e.message); }
+  };
+})();
+</script>
+</body>
+</html>

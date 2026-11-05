@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>โปรไฟล์น้องหมา — DOGGYWELL</title>
+  <link rel="stylesheet" href="../shared/style.css">
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js" defer></script>
+</head>
+<body>
+<header class="app-header">
+  <span class="emoji">🐶</span>
+  <h1>โปรไฟล์น้องหมา</h1>
+</header>
+<main>
+  <div id="loading" class="loading">กำลังโหลด...</div>
+
+  <div id="dog-list" class="hidden"></div>
+
+  <button class="btn" id="btn-add">➕ เพิ่มน้องหมาตัวใหม่</button>
+
+  <!-- Add/Edit form -->
+  <div id="dog-form" class="card hidden">
+    <h2 id="form-title">เพิ่มน้องหมา</h2>
+    <label>ชื่อน้องหมา *</label>
+    <input id="f-name" placeholder="เช่น น้องแชมป์">
+
+    <label>พันธุ์</label>
+    <input id="f-breed" placeholder="เช่น ปั๊ก, ไทย, โกลเด้น">
+
+    <label>เพศ</label>
+    <select id="f-sex">
+      <option value="">-- เลือก --</option>
+      <option value="M">ผู้</option>
+      <option value="F">เมีย</option>
+    </select>
+
+    <label>วันเกิด (ประมาณ)</label>
+    <input id="f-birth" type="date">
+
+    <label>น้ำหนัก (กก.)</label>
+    <input id="f-weight" type="number" step="0.1" placeholder="เช่น 5.5">
+
+    <label>
+      <input id="f-brachy" type="checkbox"> เป็นพันธุ์หน้าสั้น (ปั๊ก บูลด็อก ชิวาวา ชิสุ)
+    </label>
+    <label>
+      <input id="f-vacc" type="checkbox"> ได้รับวัคซีนครบตามอายุ
+    </label>
+    <label>
+      <input id="f-preg" type="checkbox"> ตั้งท้อง / ให้นมอยู่
+    </label>
+    <label>
+      <input id="f-chronic" type="checkbox"> มีโรคประจำตัว
+    </label>
+
+    <div class="row" style="margin-top:14px;">
+      <button class="btn secondary" id="btn-cancel">ยกเลิก</button>
+      <button class="btn" id="btn-save">💾 บันทึก</button>
+    </div>
+  </div>
+</main>
+
+<script>window.DW_LIFF_ID = "LIFF_ID_PROFILE_HERE";</script>
+<script src="../shared/api.js"></script>
+<script>
+(async function () {
+  await DW.init();
+  const { $, html } = DW.els;
+  let editingId = null;
+  let dogs = [];
+
+  async function load() {
+    dogs = await DW.api.get("/api/dogs");
+    render();
+  }
+
+  function render() {
+    const container = $("#dog-list");
+    $("#loading").classList.add("hidden");
+    container.classList.remove("hidden");
+    if (dogs.length === 0) {
+      container.innerHTML = `<div class="empty"><div class="emoji">🐕</div>
+        <p>ยังไม่มีน้องหมาในระบบ<br>กดปุ่มด้านล่างเพื่อเพิ่มได้เลย</p></div>`;
+      return;
+    }
+    container.innerHTML = dogs.map(d => `
+      <div class="card">
+        <h3>${d.name} ${d.sex === 'M' ? '♂️' : d.sex === 'F' ? '♀️' : ''}</h3>
+        <div class="muted">${d.breed || '-'} · อายุ ${d.age_months != null ? d.age_months+' เดือน' : 'ไม่ระบุ'} · ${d.weight_kg || '-'} กก.</div>
+        <div style="margin-top:8px;">
+          ${d.is_vaccinated ? '<span class="chip green">วัคซีนครบ</span>' : '<span class="chip red">ยังไม่ฉีด</span>'}
+          ${d.is_brachycephalic ? '<span class="chip orange">หน้าสั้น</span>' : ''}
+          ${d.is_pregnant ? '<span class="chip yellow">ตั้งท้อง</span>' : ''}
+          ${d.has_chronic_disease ? '<span class="chip red">มีโรค</span>' : ''}
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <button class="btn secondary" onclick="editDog(${d.id})">✏️ แก้ไข</button>
+          <button class="btn danger" onclick="deleteDog(${d.id})">🗑️ ลบ</button>
+        </div>
+      </div>`).join("");
+  }
+
+  function openForm(dog = null) {
+    editingId = dog?.id || null;
+    $("#form-title").textContent = dog ? "แก้ไขน้องหมา" : "เพิ่มน้องหมา";
+    $("#f-name").value = dog?.name || "";
+    $("#f-breed").value = dog?.breed || "";
+    $("#f-sex").value = dog?.sex || "";
+    $("#f-birth").value = dog?.birth_date || "";
+    $("#f-weight").value = dog?.weight_kg || "";
+    $("#f-brachy").checked = !!dog?.is_brachycephalic;
+    $("#f-vacc").checked = !!dog?.is_vaccinated;
+    $("#f-preg").checked = !!dog?.is_pregnant;
+    $("#f-chronic").checked = !!dog?.has_chronic_disease;
+    $("#dog-form").classList.remove("hidden");
+    $("#btn-add").classList.add("hidden");
+  }
+
+  function closeForm() {
+    editingId = null;
+    $("#dog-form").classList.add("hidden");
+    $("#btn-add").classList.remove("hidden");
+  }
+
+  async function save() {
+    const payload = {
+      name: $("#f-name").value.trim(),
+      breed: $("#f-breed").value.trim(),
+      sex: $("#f-sex").value,
+      birth_date: $("#f-birth").value || null,
+      weight_kg: parseFloat($("#f-weight").value) || null,
+      is_brachycephalic: $("#f-brachy").checked,
+      is_vaccinated: $("#f-vacc").checked,
+      is_pregnant: $("#f-preg").checked,
+      has_chronic_disease: $("#f-chronic").checked,
+    };
+    if (!payload.name) { alert("กรุณาใส่ชื่อน้องหมา"); return; }
+    try {
+      if (editingId) await DW.api.put(`/api/dogs/${editingId}`, payload);
+      else await DW.api.post("/api/dogs", payload);
+      closeForm();
+      await load();
+    } catch (e) { alert("บันทึกไม่สำเร็จ: " + e.message); }
+  }
+
+  window.editDog = (id) => openForm(dogs.find(d => d.id === id));
+  window.deleteDog = async (id) => {
+    if (!confirm("ลบน้องหมาตัวนี้?")) return;
+    await DW.api.del(`/api/dogs/${id}`);
+    await load();
+  };
+
+  $("#btn-add").addEventListener("click", () => openForm());
+  $("#btn-cancel").addEventListener("click", closeForm);
+  $("#btn-save").addEventListener("click", save);
+
+  await load();
+})();
+</script>
+</body>
+</html>

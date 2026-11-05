@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>หาคลินิกสัตว์ — DOGGYWELL</title>
+  <link rel="stylesheet" href="../shared/style.css">
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js" defer></script>
+</head>
+<body>
+<header class="app-header">
+  <span class="emoji">🏥</span>
+  <h1>หาคลินิกสัตว์ใกล้ฉัน</h1>
+</header>
+<main>
+  <div class="card">
+    <label>
+      <input type="checkbox" id="emergency-only"> เฉพาะ 24 ชม./ฉุกเฉิน
+    </label>
+    <button class="btn" id="btn-locate">📍 ใช้ตำแหน่งปัจจุบัน</button>
+  </div>
+  <div id="loading" class="loading hidden">กำลังค้นหา...</div>
+  <div id="results"></div>
+</main>
+
+<script>window.DW_LIFF_ID = "LIFF_ID_FINDVET_HERE";</script>
+<script src="../shared/api.js"></script>
+<script>
+(async function () {
+  await DW.init();
+  const { $, html } = DW.els;
+  let userLat = null, userLng = null;
+
+  async function search() {
+    $("#loading").classList.remove("hidden");
+    const params = new URLSearchParams();
+    if ($("#emergency-only").checked) params.set("emergency_only", "true");
+    if (userLat && userLng) { params.set("lat", userLat); params.set("lng", userLng); }
+    const vets = await DW.api.get("/api/vets?" + params.toString());
+    $("#loading").classList.add("hidden");
+    const r = $("#results");
+    if (vets.length === 0) {
+      r.innerHTML = `<div class="empty"><div class="emoji">😿</div><p>ยังไม่มีข้อมูลคลินิกในระบบ</p></div>`;
+      return;
+    }
+    r.innerHTML = vets.map(v => `
+      <div class="card">
+        <h3>${v.name} ${v.is_24h ? '<span class="chip red">24 ชม.</span>' : ''}
+          ${v.accepts_emergency ? '<span class="chip orange">รับเคสฉุกเฉิน</span>' : ''}</h3>
+        <p class="muted">${v.address || ''} ${v.district ? '· ' + v.district : ''} ${v.province ? '· ' + v.province : ''}</p>
+        <div class="row" style="margin-top:10px;">
+          ${v.phone ? `<a class="btn secondary" href="tel:${v.phone}">📞 ${v.phone}</a>` : ''}
+          ${(v.latitude && v.longitude) ? `<a class="btn secondary" target="_blank"
+             href="https://www.google.com/maps/dir/?api=1&destination=${v.latitude},${v.longitude}">🗺️ นำทาง</a>` : ''}
+        </div>
+      </div>`).join("");
+  }
+
+  $("#btn-locate").onclick = () => {
+    if (!navigator.geolocation) { alert("อุปกรณ์นี้ไม่รองรับตำแหน่ง"); return; }
+    navigator.geolocation.getCurrentPosition(
+      pos => { userLat = pos.coords.latitude; userLng = pos.coords.longitude; search(); },
+      err => alert("ไม่สามารถระบุตำแหน่งได้: " + err.message)
+    );
+  };
+  $("#emergency-only").onchange = search;
+
+  await search();
+})();
+</script>
+</body>
+</html>

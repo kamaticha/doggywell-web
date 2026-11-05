@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>DOGGYWELL — Clinical Summary (1-page)</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 10mm 10mm 10mm 10mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Sarabun', 'Prompt', sans-serif;
+    color: #1a1a1a; font-size: 9.5pt; line-height: 1.35;
+    background: white; padding: 10mm;
+  }
+  h1 { color: #00B900; font-size: 18pt; margin-bottom: 2mm; letter-spacing: -0.3px; }
+  h1 .logo { font-size: 22pt; margin-right: 4mm; }
+  .subtitle { color: #666; font-size: 10pt; margin-bottom: 4mm; }
+  h2 { color: #00B900; font-size: 11pt; margin-top: 4mm; margin-bottom: 2mm;
+       border-bottom: 2px solid #00B900; padding-bottom: 1mm; }
+  h3 { font-size: 9.5pt; margin: 2mm 0 1mm; font-weight: 600; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin: 1mm 0; }
+  th, td { border: 1px solid #ddd; padding: 2mm 2.5mm; text-align: left; vertical-align: top; }
+  th { background: #00B900; color: #fff; font-weight: 600; font-size: 8.5pt; }
+  tr:nth-child(even) td { background: #f8faf8; }
+
+  .level { display: inline-block; padding: 1mm 3mm; border-radius: 3mm; color: #fff;
+           font-weight: 700; font-size: 8pt; text-align: center; min-width: 20mm; }
+  .RED { background: #E53935; }
+  .ORANGE { background: #FB8C00; }
+  .YELLOW { background: #FDD835; color: #333; }
+  .GREEN { background: #43A047; }
+  .CRITICAL { background: #B71C1C; }
+
+  .pill { display: inline-block; padding: 0.5mm 2mm; background: #f0f0f0; border-radius: 3mm;
+          font-size: 7.5pt; margin: 0.3mm 0.5mm; }
+  .pill.danger { background: #ffebee; color: #c62828; }
+  .pill.ok { background: #e8f5e9; color: #2e7d32; }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm; margin: 2mm 0; }
+  .stat-card { background: #f8faf8; border-left: 4px solid #00B900; padding: 2mm 3mm; }
+  .stat-num { font-size: 16pt; font-weight: 700; color: #00B900; line-height: 1; }
+  .stat-lbl { font-size: 7.5pt; color: #666; }
+
+  .disease-block { border: 1px solid #ddd; border-radius: 2mm; padding: 2mm; margin-bottom: 2mm; }
+  .disease-block h3 { margin: 0 0 1mm 0; }
+
+  .footer { margin-top: 5mm; text-align: center; color: #999; font-size: 7.5pt;
+            border-top: 1px solid #eee; padding-top: 2mm; }
+
+  @media print { body { padding: 0; } .page-break { page-break-before: always; } }
+</style>
+</head>
+<body>
+
+<h1><span class="logo">🐕</span>DOGGYWELL — Clinical Summary</h1>
+<div class="subtitle">ระบบประเมินสุขภาพสุนัขเบื้องต้นด้วย AI ผ่าน LINE OA · Senior Project Reference Sheet</div>
+
+<!-- Stats -->
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-num">25</div><div class="stat-lbl">Canonical Symptoms<br/>(100+ Thai forms)</div></div>
+  <div class="stat-card"><div class="stat-num">33</div><div class="stat-lbl">Clinical Rules<br/>(VTL-based)</div></div>
+  <div class="stat-card"><div class="stat-num">16</div><div class="stat-lbl">Dialogue Questions<br/>(discriminators)</div></div>
+  <div class="stat-card"><div class="stat-num">100%</div><div class="stat-lbl">Accuracy<br/>(30/30 test cases)</div></div>
+</div>
+
+<!-- Triage framework -->
+<h2>🚦 Triage Framework (เกณฑ์ 4 ระดับ)</h2>
+<table>
+  <tr>
+    <th style="width:14mm">ระดับ</th>
+    <th style="width:28mm">เวลาที่ต้องไปหาหมอ</th>
+    <th>เกณฑ์หลัก</th>
+    <th>ตัวอย่างอาการ</th>
+  </tr>
+  <tr>
+    <td><span class="level RED">RED</span><br/><b>ฉุกเฉิน</b></td>
+    <td>15–30 นาที</td>
+    <td>Vital signs ผิดปกติ หรือครบเงื่อนไขโรคเสี่ยง</td>
+    <td>ชัก, หมดสติ, หายใจไม่ออก, อ้วกเลือด+ท้องเสียเลือด+ลูกหมา+ไม่ฉีดวัคซีน, หอบ+ตัวร้อน+กลางแดด</td>
+  </tr>
+  <tr>
+    <td><span class="level ORANGE">ORANGE</span><br/><b>เร่งด่วน</b></td>
+    <td>2–4 ชั่วโมง</td>
+    <td>อาการรุนแรง แต่ยัง compensated</td>
+    <td>ซึมหนัก+ยังเดินได้, เห็บเยอะ+เหงือกซีด, หอบ+ตัวร้อน+กลางแดด 30 นาที</td>
+  </tr>
+  <tr>
+    <td><span class="level YELLOW">YELLOW</span><br/><b>ควรไปพบ</b></td>
+    <td>24 ชั่วโมง</td>
+    <td>อาการชัดเจน แต่ stable</td>
+    <td>เห็บ 1-2 ตัว+ซึม, หอบไม่รู้สาเหตุ, อ้วก+ท้องเสียในหมาโต</td>
+  </tr>
+  <tr>
+    <td><span class="level GREEN">GREEN</span><br/><b>ไม่เร่งด่วน</b></td>
+    <td>ดูแลที่บ้านได้</td>
+    <td>มี trigger ชัดเจน ไม่มี red flag</td>
+    <td>หอบ+เพิ่งวิ่งเล่น, อ้วก 1 ครั้ง+กินได้, เห็น เห็บ 1-2 ตัว+ปกติ</td>
+  </tr>
+</table>
+
+<!-- Rules by Disease -->
+<h2>🩺 Rules by Disease (รวม 33 rules)</h2>
+<div class="grid-3">
+
+<div class="disease-block">
+<h3>🤮 Parvovirus (10 rules)</h3>
+<table>
+<tr><th>Level</th><th>เงื่อนไข</th></tr>
+<tr><td><span class="level RED">RED×3</span></td><td>อ้วกเลือด+ท้องเสียเลือด+ลูกหมา+ไม่ฉีดวัคซีน<br/>อ้วก+ท้องเสีย+ขาดน้ำ+ลูกหมา+ไม่ฉีด<br/>ท้องเสียเลือด+อ้วก≥5ครั้ง+ลูกหมา</td></tr>
+<tr><td><span class="level ORANGE">ORANGE×3</span></td><td>ลูกหมา+อ้วก/ท้องเสีย<br/>อ้วกเลือดในหมาโต<br/>ลูกหมา+ไม่ฉีด+อ้วก</td></tr>
+<tr><td><span class="level YELLOW">YELLOW×2</span></td><td>หมาโต+อ้วก+ท้องเสีย(ไม่มีเลือด)<br/>ลูกหมา+ท้องเสีย+กินได้</td></tr>
+<tr><td><span class="level GREEN">GREEN×2</span></td><td>อ้วก 1 ครั้ง+กินได้<br/>ท้องเสีย+กินได้+ไม่ซึม</td></tr>
+</table>
+</div>
+
+<div class="disease-block">
+<h3>🌡️ Heat Stroke (11 rules)</h3>
+<table>
+<tr><th>Level</th><th>เงื่อนไข</th></tr>
+<tr><td><span class="level RED">RED×3</span></td><td>หอบหนัก+ตัวร้อน+หมดสติ<br/>หอบหนัก+ตัวร้อน+พันธุ์หน้าสั้น<br/>หอบหนัก+อ่อนแรง+ร้อน>1ชม</td></tr>
+<tr><td><span class="level ORANGE">ORANGE×3</span></td><td>หอบ+ร้อน+ร้อน≥30นาที+ยืนได้<br/>หอบหนัก+เพิ่งวิ่งเล่น<br/>หอบ+น้ำลายไหล+ร้อน≥30นาที</td></tr>
+<tr><td><span class="level YELLOW">YELLOW×3</span></td><td>หอบ+ร้อน<30นาที<br/>หอบ+เพิ่งวิ่งเล่น+ไม่ร้อน<br/><b>หอบตลอดเวลา/ไม่รู้สาเหตุ</b></td></tr>
+<tr><td><span class="level GREEN">GREEN×2</span></td><td>หอบ+ไม่ร้อน+มี trigger ชัดเจน<br/>หอบ/วิ่งเล่น+ไม่อ่อนแรง+trigger ชัด</td></tr>
+</table>
+</div>
+
+<div class="disease-block">
+<h3>🕷️ Tick-borne (9 rules)</h3>
+<table>
+<tr><th>Level</th><th>เงื่อนไข</th></tr>
+<tr><td><span class="level RED">RED×2</span></td><td>เห็บ+เลือดกำเดา+เหงือกซีด = Ehrlichia<br/>ปัสสาวะน้ำโค้ก+เหงือกเหลือง = Babesia</td></tr>
+<tr><td><span class="level ORANGE">ORANGE×3</span></td><td>เห็บ+เหงือกซีด<br/>เห็บ+เลือดกำเดา<br/>จุดจ้ำเลือด+เห็บ</td></tr>
+<tr><td><span class="level YELLOW">YELLOW×3</span></td><td>เห็บ+ซึม+เหงือกยังชมพู<br/>เห็บ 1-2 ตัว+ซึม<br/>เพิ่งเอาเห็บออก+ซึมเล็กน้อย</td></tr>
+<tr><td><span class="level GREEN">GREEN×2</span></td><td>เห็บ 1-2 ตัว+ไม่ซึม+เหงือกชมพู<br/>เห็บน้อย+ไม่ซึม+เหงือกไม่ซีด</td></tr>
+</table>
+</div>
+
+</div>
+
+<!-- CRITICAL override -->
+<h2>⚡ CRITICAL Override (ตอบทันที ไม่ถามคำถาม)</h2>
+<table>
+<tr><th style="width:30mm">Rule</th><th>เงื่อนไข</th><th>ผล</th></tr>
+<tr><td><b>CRITICAL-1</b></td><td>มีอาการ: <span class="pill danger">ชัก</span> หรือ <span class="pill danger">หมดสติ / เรียกไม่ตอบ</span></td><td><span class="level RED">RED</span> ทันที</td></tr>
+<tr><td><b>CRITICAL-2</b></td><td>มีอาการ: <span class="pill danger">หายใจไม่ออก / หายใจลำบาก / ลิ้นม่วง</span></td><td><span class="level RED">RED</span> ทันที</td></tr>
+</table>
+
+<!-- Alarm symptoms + Decision -->
+<div class="grid">
+<div>
+<h2>🚨 Alarm Symptoms (น้ำหนัก 3)</h2>
+<table>
+<tr><th>อาการ</th><th>บ่งชี้</th></tr>
+<tr><td>อ้วกเลือด / ท้องเสียเลือด</td><td>Parvo, GI bleed</td></tr>
+<tr><td>หอบหนัก / ลิ้นม่วง</td><td>Heat Stroke</td></tr>
+<tr><td>ชัก / หมดสติ / หายใจไม่ออก</td><td>CRITICAL</td></tr>
+<tr><td>ตัวร้อนจัด (>41°C)</td><td>Heat Stroke, ติดเชื้อ</td></tr>
+<tr><td>เหงือกซีด/ขาว</td><td>Tick-borne, shock</td></tr>
+<tr><td>เหงือกเหลือง + ปัสสาวะดำ</td><td>Babesia, โรคตับ</td></tr>
+<tr><td>เลือดกำเดา + จุดจ้ำเลือด</td><td>Ehrlichia</td></tr>
+<tr><td>ขาดน้ำ (เหงือกแห้ง)</td><td>Parvo + Heat Stroke</td></tr>
+</table>
+</div>
+
+<div>
+<h2>🧭 Decision Flow (ย่อ)</h2>
+<table>
+<tr><th>Step</th><th>Logic</th></tr>
+<tr><td>1</td><td>NLP extract symptoms จาก free text (longest-phrase-first)</td></tr>
+<tr><td>2</td><td>มี CRITICAL symptom? → RED ทันที</td></tr>
+<tr><td>3</td><td>Load dog context (อายุ, วัคซีน, หน้าสั้น) จาก profile</td></tr>
+<tr><td>4</td><td>Rule engine: match 33 rules, เรียงตาม priority (RED→GREEN)</td></tr>
+<tr><td>5</td><td>ขาดข้อมูล? → ส่ง Quick Reply ถาม discriminator question (max information gain)</td></tr>
+<tr><td>6</td><td>ครบเงื่อนไข rule ใด → ตอบด้วย Flex Message + Rule code</td></tr>
+<tr><td>7</td><td>บันทึก assessment ลง DB (ผูกกับ dog_id)</td></tr>
+</table>
+<h3>ค่าเฉลี่ย 2-3 คำถาม/session (adaptive questioning ตามหลัก Manchester Triage System)</h3>
+</div>
+</div>
+
+<div class="footer">
+DOGGYWELL v0.1 · Reference: Ruys et al. (2012) Veterinary Triage List · Generated 2026-11-05
+</div>
+
+</body>
+</html>

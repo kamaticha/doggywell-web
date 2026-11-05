@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ประวัติการประเมิน — DOGGYWELL</title>
+  <link rel="stylesheet" href="../shared/style.css">
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js" defer></script>
+</head>
+<body>
+<header class="app-header">
+  <span class="emoji">📋</span>
+  <h1>ประวัติการประเมิน</h1>
+</header>
+<main>
+  <div id="loading" class="loading">กำลังโหลด...</div>
+  <div id="list"></div>
+</main>
+
+<script>window.DW_LIFF_ID = "LIFF_ID_HISTORY_HERE";</script>
+<script src="../shared/api.js"></script>
+<script>
+(async function () {
+  await DW.init();
+  const list = await DW.api.get("/api/history");
+  DW.els.$("#loading").classList.add("hidden");
+  const container = DW.els.$("#list");
+
+  if (list.length === 0) {
+    container.innerHTML = `<div class="card empty"><div class="emoji">📭</div>
+      <p>ยังไม่มีประวัติการประเมิน</p>
+      <a class="btn" href="../assessment/">เริ่มประเมิน</a></div>`;
+    return;
+  }
+
+  const dogs = await DW.api.get("/api/dogs");
+  const dogMap = Object.fromEntries(dogs.map(d => [d.id, d.name]));
+
+  container.innerHTML = list.map(a => {
+    const m = DW.triage.meta(a.triage_level);
+    return `<div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <h3>${m.emoji} ${m.label} · ${a.suspected_disease || '-'}</h3>
+          <div class="muted">${dogMap[a.dog_id] || 'ไม่ระบุ'} · ${DW.fmtDate(a.created_at)}</div>
+        </div>
+        <span class="chip ${m.cls.toLowerCase()}">${a.matched_rule_code || '-'}</span>
+      </div>
+      <p class="muted" style="margin-top:10px;">${(a.extracted_symptoms || []).map(s=>`<span class="chip">${s}</span>`).join(' ')}</p>
+      <p style="margin-top:8px;font-size:13px;">${a.recommendation || ''}</p>
+    </div>`;
+  }).join("");
+})();
+</script>
+</body>
+</html>
