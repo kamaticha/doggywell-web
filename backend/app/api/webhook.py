@@ -145,6 +145,33 @@ def _handle_postback(event: PostbackEvent, user: User, db: Session):
         _reply(reply_token, [TextMessage(text="เริ่มใหม่ค่ะ 🐾 พิมพ์อาการของน้องหมามาได้เลย")])
         return
 
+    if data.get("action") == "open_liff":
+        # Rich Menu tapped → send LIFF URL as a clickable text link
+        # (workaround for cross-channel Rich Menu→LIFF "system error")
+        page = data.get("page", "")
+        liff_ids = {
+            "profile":    settings.LIFF_ID_PROFILE,
+            "assessment": settings.LIFF_ID_ASSESSMENT,
+            "history":    settings.LIFF_ID_HISTORY,
+            "kb":         settings.LIFF_ID_KB,
+            "findvet":    settings.LIFF_ID_FINDVET,
+        }
+        page_label = {
+            "profile":    ("🐕 โปรไฟล์น้องหมา",   "จัดการข้อมูลน้องหมาของคุณ"),
+            "assessment": ("🩺 ประเมินอาการ",      "เริ่มประเมินอาการน้องหมา"),
+            "history":    ("📋 ประวัติการประเมิน", "ดูประวัติที่เคยประเมินไว้"),
+            "kb":         ("📚 คลังความรู้",       "บทความโรคสุนัขที่ควรรู้"),
+            "findvet":    ("🏥 หาคลินิก",         "ค้นหาคลินิกสัตว์ใกล้ฉัน"),
+        }
+        liff_id = liff_ids.get(page)
+        if not liff_id:
+            _reply(reply_token, [TextMessage(text="⚠️ หน้าที่เลือกไม่ถูกต้อง")])
+            return
+        title, desc = page_label.get(page, (page, ""))
+        url = f"https://liff.line.me/{liff_id}"
+        _reply(reply_token, [TextMessage(text=f"{title}\n{desc}\n\nแตะลิงก์เพื่อเปิด:\n{url}")])
+        return
+
     if data.get("action") == "answer":
         active = _active_session(db, user)
         if not active:
