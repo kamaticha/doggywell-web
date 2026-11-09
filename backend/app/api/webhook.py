@@ -146,7 +146,7 @@ def _handle_postback(event: PostbackEvent, user: User, db: Session):
         return
 
     if data.get("action") == "open_liff":
-        # Rich Menu tapped → send LIFF URL as a clickable text link
+        # Rich Menu tapped → reply with a Flex card with a tap-to-open button
         # (workaround for cross-channel Rich Menu→LIFF "system error")
         page = data.get("page", "")
         liff_ids = {
@@ -156,20 +156,21 @@ def _handle_postback(event: PostbackEvent, user: User, db: Session):
             "kb":         settings.LIFF_ID_KB,
             "findvet":    settings.LIFF_ID_FINDVET,
         }
-        page_label = {
-            "profile":    ("🐕 โปรไฟล์น้องหมา",   "จัดการข้อมูลน้องหมาของคุณ"),
-            "assessment": ("🩺 ประเมินอาการ",      "เริ่มประเมินอาการน้องหมา"),
-            "history":    ("📋 ประวัติการประเมิน", "ดูประวัติที่เคยประเมินไว้"),
-            "kb":         ("📚 คลังความรู้",       "บทความโรคสุนัขที่ควรรู้"),
-            "findvet":    ("🏥 หาคลินิก",         "ค้นหาคลินิกสัตว์ใกล้ฉัน"),
+        page_meta = {
+            "profile":    ("🐕 โปรไฟล์น้องหมา",   "จัดการข้อมูลน้องหมาของคุณ", "#FB8C00"),
+            "assessment": ("🩺 ประเมินอาการ",      "เริ่มประเมินอาการน้องหมา",   "#00B900"),
+            "history":    ("📋 ประวัติการประเมิน", "ดูประวัติที่เคยประเมินไว้",   "#607D8B"),
+            "kb":         ("📚 คลังความรู้",       "บทความโรคสุนัขที่ควรรู้",     "#1976D2"),
+            "findvet":    ("🏥 หาคลินิก",         "ค้นหาคลินิกสัตว์ใกล้ฉัน",     "#E53935"),
         }
         liff_id = liff_ids.get(page)
         if not liff_id:
             _reply(reply_token, [TextMessage(text="⚠️ หน้าที่เลือกไม่ถูกต้อง")])
             return
-        title, desc = page_label.get(page, (page, ""))
+        title, desc, color = page_meta.get(page, (page, "", "#00B900"))
         url = f"https://liff.line.me/{liff_id}"
-        _reply(reply_token, [TextMessage(text=f"{title}\n{desc}\n\nแตะลิงก์เพื่อเปิด:\n{url}")])
+        from ..services.line_messages import build_liff_link_flex
+        _reply(reply_token, [build_liff_link_flex(title, desc, url, color)])
         return
 
     if data.get("action") == "answer":

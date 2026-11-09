@@ -43,6 +43,34 @@ def _th_disease(code: str) -> str:
     return DISEASE_TH.get(code, code or "-")
 
 
+def build_liff_link_flex(title: str, desc: str, liff_url: str, color: str = "#00B900") -> FlexMessage:
+    """Flex card with a big button that opens a LIFF URL.
+    (Used when Rich Menu URI action can't open LIFF directly — reply with this
+    card so user can tap the button to open the LIFF reliably.)"""
+    bubble = {
+        "type": "bubble",
+        "size": "kilo",
+        "body": {
+            "type": "box", "layout": "vertical", "spacing": "md",
+            "contents": [
+                {"type": "text", "text": title, "weight": "bold", "size": "lg", "wrap": True},
+                {"type": "text", "text": desc, "size": "sm", "color": "#666666", "wrap": True, "margin": "sm"},
+            ],
+        },
+        "footer": {
+            "type": "box", "layout": "vertical",
+            "contents": [
+                {"type": "button", "style": "primary", "color": color, "height": "md",
+                 "action": {"type": "uri", "label": "▶ เปิดหน้านี้", "uri": liff_url}},
+            ],
+        },
+    }
+    return FlexMessage(
+        alt_text=title,
+        contents=FlexContainer.from_json(json.dumps(bubble)),
+    )
+
+
 def build_quick_reply_message(step) -> TextMessage:
     """Build a question + Quick Reply buttons.
 

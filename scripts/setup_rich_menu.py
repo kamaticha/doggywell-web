@@ -49,14 +49,16 @@ def liff_url(key: str) -> str:
 #      Assessment (large left)   Profile (right)
 #   Row 2 (y=843 → 1686):
 #      KB  |  FindVet  |  History
-def _uri_action(page: str, label: str) -> dict:
-    # https://line.me/R/app/<LIFF_ID> is LINE's Rich-Menu-friendly LIFF URL.
-    # Equivalent to https://liff.line.me/<LIFF_ID> but routed through
-    # line.me/R which Rich Menu URI action always accepts.
+def _postback(page: str, label: str, display_text: str) -> dict:
+    """Postback → webhook replies with a Flex card button that opens LIFF.
+    (Rich Menu URI action to a LIFF URL in a different channel sometimes shows
+    'system error' on iOS LINE — Flex Message buttons work reliably.)"""
+    import json as _json
     return {
-        "type": "uri",
+        "type": "postback",
         "label": label,
-        "uri": f"https://line.me/R/app/{LIFF_IDS[page]}",
+        "data": _json.dumps({"action": "open_liff", "page": page}),
+        "displayText": display_text,
     }
 
 
@@ -67,15 +69,15 @@ RICH_MENU_BODY = {
     "chatBarText": "เมนู",
     "areas": [
         {"bounds": {"x": 0, "y": 0, "width": 1675, "height": 843},
-         "action": _uri_action("assessment", "ประเมินอาการ")},
+         "action": _postback("assessment", "ประเมินอาการ", "🩺 ประเมินอาการ")},
         {"bounds": {"x": 1675, "y": 0, "width": 825, "height": 843},
-         "action": _uri_action("profile", "โปรไฟล์น้องหมา")},
+         "action": _postback("profile", "โปรไฟล์น้องหมา", "🐕 โปรไฟล์น้องหมา")},
         {"bounds": {"x": 0, "y": 843, "width": 833, "height": 843},
-         "action": _uri_action("kb", "คลังความรู้")},
+         "action": _postback("kb", "คลังความรู้", "📚 คลังความรู้")},
         {"bounds": {"x": 833, "y": 843, "width": 833, "height": 843},
-         "action": _uri_action("findvet", "หาคลินิก")},
+         "action": _postback("findvet", "หาคลินิก", "🏥 หาคลินิก")},
         {"bounds": {"x": 1666, "y": 843, "width": 834, "height": 843},
-         "action": _uri_action("history", "ประวัติ")},
+         "action": _postback("history", "ประวัติ", "📋 ประวัติการประเมิน")},
     ],
 }
 
