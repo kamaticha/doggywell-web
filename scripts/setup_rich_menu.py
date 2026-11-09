@@ -49,17 +49,14 @@ def liff_url(key: str) -> str:
 #      Assessment (large left)   Profile (right)
 #   Row 2 (y=843 → 1686):
 #      KB  |  FindVet  |  History
-def _postback(page: str, label: str, display_text: str) -> dict:
-    """Use postback instead of direct URI — LIFF on LINE Login channel +
-    Rich Menu on Messaging channel sometimes triggers 'system error' with
-    direct URI. Postback → webhook → bot sends LIFF URL as a chat message,
-    which user taps to open the LIFF reliably."""
-    import json as _json
+def _uri_action(page: str, label: str) -> dict:
+    # https://line.me/R/app/<LIFF_ID> is LINE's Rich-Menu-friendly LIFF URL.
+    # Equivalent to https://liff.line.me/<LIFF_ID> but routed through
+    # line.me/R which Rich Menu URI action always accepts.
     return {
-        "type": "postback",
+        "type": "uri",
         "label": label,
-        "data": _json.dumps({"action": "open_liff", "page": page}),
-        "displayText": display_text,
+        "uri": f"https://line.me/R/app/{LIFF_IDS[page]}",
     }
 
 
@@ -69,26 +66,16 @@ RICH_MENU_BODY = {
     "name": "DOGGYWELL main menu",
     "chatBarText": "เมนู",
     "areas": [
-        {
-            "bounds": {"x": 0, "y": 0, "width": 1675, "height": 843},
-            "action": _postback("assessment", "ประเมินอาการ", "🩺 ประเมินอาการ"),
-        },
-        {
-            "bounds": {"x": 1675, "y": 0, "width": 825, "height": 843},
-            "action": _postback("profile", "โปรไฟล์น้องหมา", "🐕 โปรไฟล์น้องหมา"),
-        },
-        {
-            "bounds": {"x": 0, "y": 843, "width": 833, "height": 843},
-            "action": _postback("kb", "คลังความรู้", "📚 คลังความรู้"),
-        },
-        {
-            "bounds": {"x": 833, "y": 843, "width": 833, "height": 843},
-            "action": _postback("findvet", "หาคลินิก", "🏥 หาคลินิก"),
-        },
-        {
-            "bounds": {"x": 1666, "y": 843, "width": 834, "height": 843},
-            "action": _postback("history", "ประวัติ", "📋 ประวัติการประเมิน"),
-        },
+        {"bounds": {"x": 0, "y": 0, "width": 1675, "height": 843},
+         "action": _uri_action("assessment", "ประเมินอาการ")},
+        {"bounds": {"x": 1675, "y": 0, "width": 825, "height": 843},
+         "action": _uri_action("profile", "โปรไฟล์น้องหมา")},
+        {"bounds": {"x": 0, "y": 843, "width": 833, "height": 843},
+         "action": _uri_action("kb", "คลังความรู้")},
+        {"bounds": {"x": 833, "y": 843, "width": 833, "height": 843},
+         "action": _uri_action("findvet", "หาคลินิก")},
+        {"bounds": {"x": 1666, "y": 843, "width": 834, "height": 843},
+         "action": _uri_action("history", "ประวัติ")},
     ],
 }
 
