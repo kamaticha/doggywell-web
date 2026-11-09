@@ -1,6 +1,8 @@
-# Railway config for DOGGYWELL
-# Build + start commands live in nixpacks.toml
-# This file just sets health check + restart policy
+# Railway config for DOGGYWELL (Dockerfile-based)
+
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
 
 [deploy]
 healthcheckPath = "/health"
