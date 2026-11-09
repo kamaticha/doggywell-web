@@ -46,11 +46,10 @@
   </div>
 </main>
 
-<script>window.DW_LIFF_ID = "LIFF_ID_ASSESSMENT_HERE";</script>
 <script src="../shared/api.js"></script>
 <script>
 (async function () {
-  await DW.init();
+  await DW.init("assessment");
   const { $, html } = DW.els;
   let sessionId = null;
   let currentDogId = null;

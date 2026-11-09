@@ -17,7 +17,6 @@
   <div id="articles"></div>
 </main>
 
-<script>window.DW_LIFF_ID = "LIFF_ID_KB_HERE";</script>
 <script src="../shared/api.js"></script>
 <script>
 // Static KB — ในอนาคตดึงจาก backend ได้
@@ -86,7 +85,7 @@ Babesia: ปัสสาวะสีน้ำโค้ก เหงือกเ�
 ];
 
 (async function () {
-  await DW.init();
+  await DW.init("kb");
   const container = DW.els.$("#articles");
 
   function render(filter = "") {

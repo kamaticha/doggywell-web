@@ -9,24 +9,42 @@
   const DW = {};
 
   // --------- CONFIG ---------
-  // The backend base URL. In dev, this is where FastAPI runs.
-  // In production, replace with the public (ngrok / Render) URL.
+  // Default: same origin as the LIFF page is served from (Railway production).
+  // Override with ?api=... (dev) or localStorage['dw.apiBase'] (debug).
   DW.API_BASE = (new URLSearchParams(location.search).get("api"))
     || localStorage.getItem("dw.apiBase")
-    || "http://localhost:8000";
+    || location.origin;
 
   // The LIFF ID for the current page is set per-page before loading this script.
   // window.DW_LIFF_ID = "xxxxxxxxxx-xxxxxxxx";
 
   // --------- LIFF INIT ---------
-  DW.init = async function () {
-    const liffId = window.DW_LIFF_ID;
+  // The caller passes a page key: 'profile' | 'assessment' | 'history' | 'kb' | 'findvet'
+  // Looks up the LIFF ID from the backend (/api/config/liff) at runtime.
+  // Falls back to mock mode if LIFF SDK not loaded or ?mock=1.
+  DW.init = async function (pageKey) {
     const useMock = new URLSearchParams(location.search).get("mock") === "1";
 
-    if (useMock || !liffId || typeof liff === "undefined") {
-      // Mock mode: for pure browser development without LINE
+    if (useMock || typeof liff === "undefined") {
       DW.user = { userId: "U-MOCK-" + (localStorage.getItem("dw.mockUser") || "dev"), displayName: "Dev User" };
       console.log("[DW] Mock mode active, user=", DW.user.userId);
+      return DW.user;
+    }
+
+    // Fetch LIFF IDs from backend
+    let liffId = window.DW_LIFF_ID;  // allow page-level override
+    if (!liffId && pageKey) {
+      try {
+        const cfg = await fetch(DW.API_BASE + "/api/config/liff").then(r => r.json());
+        liffId = cfg[pageKey];
+      } catch (e) {
+        console.error("[DW] failed to fetch LIFF config:", e);
+      }
+    }
+
+    if (!liffId) {
+      console.warn("[DW] No LIFF ID — falling back to mock mode");
+      DW.user = { userId: "U-MOCK-" + (localStorage.getItem("dw.mockUser") || "dev"), displayName: "Dev User" };
       return DW.user;
     }
 

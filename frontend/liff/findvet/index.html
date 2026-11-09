@@ -23,11 +23,10 @@
   <div id="results"></div>
 </main>
 
-<script>window.DW_LIFF_ID = "LIFF_ID_FINDVET_HERE";</script>
 <script src="../shared/api.js"></script>
 <script>
 (async function () {
-  await DW.init();
+  await DW.init("findvet");
   const { $, html } = DW.els;
   let userLat = null, userLng = null;
 

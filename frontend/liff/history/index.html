@@ -17,11 +17,10 @@
   <div id="list"></div>
 </main>
 
-<script>window.DW_LIFF_ID = "LIFF_ID_HISTORY_HERE";</script>
 <script src="../shared/api.js"></script>
 <script>
 (async function () {
-  await DW.init();
+  await DW.init("history");
   const list = await DW.api.get("/api/history");
   DW.els.$("#loading").classList.add("hidden");
   const container = DW.els.$("#list");
