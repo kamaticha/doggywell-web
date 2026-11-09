@@ -64,7 +64,7 @@ def build_quick_reply_message(step) -> TextMessage:
                 display_text=choice["label"],   # ← echo to chat
             ))
         )
-    return TextMessage(text=step.text, quickReply=QuickReply(items=items))
+    return TextMessage(text=step.text, quick_reply=QuickReply(items=items))
 
 
 def build_triage_flex(step) -> FlexMessage:
@@ -112,4 +112,7 @@ def build_triage_flex(step) -> FlexMessage:
             ],
         },
     }
-    return FlexMessage(altText=f"ผลประเมิน: {meta['label']}", contents=FlexContainer.from_dict(bubble))
+    return FlexMessage(
+        alt_text=f"ผลประเมิน: {meta['label']}",
+        contents=FlexContainer.from_json(json.dumps(bubble)),
+    )
