@@ -49,16 +49,17 @@ def liff_url(key: str) -> str:
 #      Assessment (large left)   Profile (right)
 #   Row 2 (y=843 → 1686):
 #      KB  |  FindVet  |  History
-def _postback(page: str, label: str, display_text: str) -> dict:
-    """Postback → webhook replies with a Flex card button that opens LIFF.
-    (Rich Menu URI action to a LIFF URL in a different channel sometimes shows
-    'system error' on iOS LINE — Flex Message buttons work reliably.)"""
-    import json as _json
+BASE_URL = os.getenv("BASE_URL", "https://doggywell-web-production.up.railway.app")
+
+
+def _uri_action(page: str, label: str) -> dict:
+    # Use Railway URL directly (not liff.line.me) — bypasses LINE's
+    # cross-channel LIFF system error. Opens in LINE's in-app browser.
+    # Pages auto-fallback to mock mode if liff.init() fails.
     return {
-        "type": "postback",
+        "type": "uri",
         "label": label,
-        "data": _json.dumps({"action": "open_liff", "page": page}),
-        "displayText": display_text,
+        "uri": f"{BASE_URL}/liff/{page}/",
     }
 
 
@@ -69,15 +70,15 @@ RICH_MENU_BODY = {
     "chatBarText": "เมนู",
     "areas": [
         {"bounds": {"x": 0, "y": 0, "width": 1675, "height": 843},
-         "action": _postback("assessment", "ประเมินอาการ", "🩺 ประเมินอาการ")},
+         "action": _uri_action("assessment", "ประเมินอาการ")},
         {"bounds": {"x": 1675, "y": 0, "width": 825, "height": 843},
-         "action": _postback("profile", "โปรไฟล์น้องหมา", "🐕 โปรไฟล์น้องหมา")},
+         "action": _uri_action("profile", "โปรไฟล์น้องหมา")},
         {"bounds": {"x": 0, "y": 843, "width": 833, "height": 843},
-         "action": _postback("kb", "คลังความรู้", "📚 คลังความรู้")},
+         "action": _uri_action("kb", "คลังความรู้")},
         {"bounds": {"x": 833, "y": 843, "width": 833, "height": 843},
-         "action": _postback("findvet", "หาคลินิก", "🏥 หาคลินิก")},
+         "action": _uri_action("findvet", "หาคลินิก")},
         {"bounds": {"x": 1666, "y": 843, "width": 834, "height": 843},
-         "action": _postback("history", "ประวัติ", "📋 ประวัติการประเมิน")},
+         "action": _uri_action("history", "ประวัติ")},
     ],
 }
 

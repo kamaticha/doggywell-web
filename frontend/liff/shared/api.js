@@ -20,19 +20,31 @@
 
   // --------- LIFF INIT ---------
   // The caller passes a page key: 'profile' | 'assessment' | 'history' | 'kb' | 'findvet'
-  // Looks up the LIFF ID from the backend (/api/config/liff) at runtime.
-  // Falls back to mock mode if LIFF SDK not loaded or ?mock=1.
+  // Behavior:
+  //   - If LIFF SDK is loaded + we're inside LIFF (URL has liff.state or in-LINE) → use LIFF profile
+  //   - Otherwise → fall back to a per-device mock user (so Rich Menu → in-app browser still works)
+  function _mockUser() {
+    let uid = localStorage.getItem("dw.deviceId");
+    if (!uid) {
+      uid = "U-DEV-" + Math.random().toString(36).slice(2, 12);
+      localStorage.setItem("dw.deviceId", uid);
+    }
+    return { userId: uid, displayName: "Guest" };
+  }
+
   DW.init = async function (pageKey) {
     const useMock = new URLSearchParams(location.search).get("mock") === "1";
+    const inLiff = location.hostname === "liff.line.me" ||
+                   new URLSearchParams(location.search).has("liff.state");
 
-    if (useMock || typeof liff === "undefined") {
-      DW.user = { userId: "U-MOCK-" + (localStorage.getItem("dw.mockUser") || "dev"), displayName: "Dev User" };
-      console.log("[DW] Mock mode active, user=", DW.user.userId);
+    if (useMock || typeof liff === "undefined" || !inLiff) {
+      DW.user = _mockUser();
+      console.log("[DW] Mock mode, user=", DW.user.userId);
       return DW.user;
     }
 
     // Fetch LIFF IDs from backend
-    let liffId = window.DW_LIFF_ID;  // allow page-level override
+    let liffId = window.DW_LIFF_ID;
     if (!liffId && pageKey) {
       try {
         const cfg = await fetch(DW.API_BASE + "/api/config/liff").then(r => r.json());
@@ -43,19 +55,24 @@
     }
 
     if (!liffId) {
-      console.warn("[DW] No LIFF ID — falling back to mock mode");
-      DW.user = { userId: "U-MOCK-" + (localStorage.getItem("dw.mockUser") || "dev"), displayName: "Dev User" };
+      DW.user = _mockUser();
       return DW.user;
     }
 
-    await liff.init({ liffId });
-    if (!liff.isLoggedIn()) {
-      liff.login();
-      return;
+    try {
+      await liff.init({ liffId });
+      if (!liff.isLoggedIn()) {
+        liff.login();
+        return;
+      }
+      const profile = await liff.getProfile();
+      DW.user = profile;
+      return profile;
+    } catch (err) {
+      console.warn("[DW] liff.init failed → mock mode:", err);
+      DW.user = _mockUser();
+      return DW.user;
     }
-    const profile = await liff.getProfile();
-    DW.user = profile;
-    return profile;
   };
 
   // --------- API HELPER ---------
