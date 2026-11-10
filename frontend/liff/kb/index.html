@@ -6,36 +6,166 @@
   <title>คลังความรู้ — DOGGYWELL</title>
   <link rel="stylesheet" href="../shared/style.css">
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>
+    :root { --cocoa: #8B6B4A; --cocoa-dark: #6F5235; }
+    body { background: var(--surface-2); padding-bottom: calc(86px + env(safe-area-inset-bottom)); font-size: 14px; }
+
+    .t-h1    { font-family: var(--font-display); font-weight: 700; font-size: 18px; letter-spacing: -0.2px; }
+    .t-sub   { font-size: 12px; opacity: 0.9; }
+
+    .kb-header {
+      background: linear-gradient(135deg, var(--cocoa) 0%, var(--cocoa-dark) 100%);
+      color: white; padding: 18px 20px 22px;
+      position: sticky; top: 0; z-index: 20;
+    }
+    .kb-header h1 { margin: 0; }
+    .kb-header .sub { margin-top: 3px; }
+
+    main { padding: 14px; max-width: 480px; margin: 0 auto; }
+
+    .search-wrap {
+      position: relative; margin-bottom: 14px;
+    }
+    .search-wrap svg {
+      position: absolute; left: 14px; top: 50%;
+      transform: translateY(-50%);
+      width: 16px; height: 16px;
+      stroke: var(--text-3); stroke-width: 2; fill: none;
+      pointer-events: none;
+    }
+    .search-wrap input {
+      width: 100%; padding: 12px 14px 12px 40px;
+      border: 1px solid var(--border); border-radius: var(--r-full);
+      background: white; font-family: inherit; font-size: 14px;
+    }
+    .search-wrap input:focus {
+      outline: none; border-color: var(--cocoa);
+      box-shadow: 0 0 0 3px rgba(139,107,74,.15);
+    }
+
+    .article-card {
+      background: white; border-radius: var(--r-lg);
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .article-head {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 16px;
+      cursor: pointer;
+    }
+    .article-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .article-icon svg { width: 24px; height: 24px; stroke: currentColor; stroke-width: 1.8; fill: none; }
+    .article-icon.RED    { background: var(--red-soft);    color: #B91C1C; }
+    .article-icon.ORANGE { background: #FEF3C7;            color: #B45309; }
+    .article-icon.YELLOW { background: var(--yellow-soft); color: #A16207; }
+    .article-icon.GREEN  { background: var(--green-soft);  color: #047857; }
+
+    .article-meta { flex: 1; min-width: 0; }
+    .article-title { font-weight: 700; font-size: 15px; margin-bottom: 2px; }
+    .article-sub { font-size: 12px; color: var(--text-3); }
+
+    .article-chev {
+      width: 20px; height: 20px; color: var(--text-3);
+      stroke: currentColor; stroke-width: 2; fill: none;
+      flex-shrink: 0; transition: transform .2s;
+    }
+    .article-card.open .article-chev { transform: rotate(90deg); }
+
+    .article-body {
+      padding: 0 16px 14px;
+      font-size: 13px; line-height: 1.6;
+      color: var(--text-2); white-space: pre-line;
+      display: none;
+    }
+    .article-card.open .article-body { display: block; }
+
+    .article-tags {
+      display: flex; gap: 6px; flex-wrap: wrap;
+      padding: 10px 16px 14px;
+      border-top: 1px solid var(--divider);
+    }
+    .tag-chip {
+      padding: 3px 10px; border-radius: var(--r-full);
+      background: var(--surface-2); color: var(--text-2);
+      font-size: 11px; font-weight: 500;
+    }
+
+    .empty-state {
+      padding: 50px 20px; text-align: center;
+      background: white; border-radius: var(--r-lg);
+      border: 1px solid var(--border);
+    }
+    .empty-state svg { width: 64px; height: 64px; stroke: var(--text-3); stroke-width: 1.2; fill: none; margin-bottom: 10px; }
+    .empty-state h3 { margin: 6px 0 4px; font-size: 16px; }
+    .empty-state p { margin: 0; color: var(--text-3); font-size: 13px; }
+
+    .btm-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: white; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+    }
+    .btm-nav a {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      color: #9CA3AF; font-size: 12px; padding: 4px; text-decoration: none;
+    }
+    .btm-nav a .ic { width: 24px; height: 24px; stroke: currentColor; stroke-width: 1.7; fill: none; }
+    .btm-nav a.active { color: var(--green); font-weight: 700; }
+  </style>
 </head>
 <body>
 
-<header class="app-header">
-  <div class="wrap">
-    <span class="emoji">📚</span>
-    <div>
-      <h1>คลังความรู้</h1>
-      <div class="sub">บทความสุขภาพสุนัขที่ควรรู้</div>
-    </div>
-  </div>
-</header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-hospital" viewBox="0 0 24 24"><path d="M5 21V10l7-5 7 5v11"/><path d="M9 21v-7h6v7"/><path d="M12 7v3M10.5 8.5h3"/></symbol>
+    <symbol id="i-profile" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+    <symbol id="i-kb" viewBox="0 0 24 24"><path d="M4 4h14a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2z"/><path d="M4 4v14a2 2 0 0 0 2 2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <!-- article icons -->
+    <symbol id="a-parvo" viewBox="0 0 24 24"><path d="M12 3v3M8 5l1 2M16 5l-1 2"/><circle cx="12" cy="13" r="8"/><circle cx="9" cy="11" r="1.2"/><circle cx="15" cy="11" r="1.2"/><path d="M8 16c1 1 2.5 1.5 4 1.5s3-.5 4-1.5"/></symbol>
+    <symbol id="a-heat" viewBox="0 0 24 24"><path d="M12 3c-1 3-3 5-3 8a3 3 0 0 0 6 0c0-3-2-5-3-8z"/><path d="M12 14v6M9 18h6"/></symbol>
+    <symbol id="a-tick" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 7V4M12 20v-3M7 12H4M20 12h-3M8 8L5 5M19 19l-3-3M8 16l-3 3M19 5l-3 3"/></symbol>
+    <symbol id="a-vacc" viewBox="0 0 24 24"><path d="M15 4l5 5M12 7l5 5-7 7H5v-5z"/><path d="M8 14l2 2"/></symbol>
+    <symbol id="a-alert" viewBox="0 0 24 24"><path d="M12 2L2 20h20z"/><path d="M12 9v5M12 17v.5"/></symbol>
+  </defs>
+</svg>
 
-<main class="pull-up">
-  <div style="position:relative;margin-bottom:12px;">
-    <input id="search" placeholder="🔍 ค้นหาโรค หรือ อาการ..." style="padding-left:14px;">
+<div class="kb-header">
+  <h1 class="t-h1">คลังความรู้</h1>
+  <div class="sub t-sub">บทความสุขภาพสุนัขที่ควรรู้</div>
+</div>
+
+<main>
+  <div class="search-wrap">
+    <svg><use href="#i-search"/></svg>
+    <input id="search" placeholder="ค้นหาโรค หรือ อาการ...">
   </div>
   <div id="articles"></div>
 </main>
+
+<nav class="btm-nav">
+  <a href="../"><svg class="ic"><use href="#i-home"/></svg>Home</a>
+  <a href="../history/"><svg class="ic"><use href="#i-history"/></svg>History</a>
+  <a href="../findvet/"><svg class="ic"><use href="#i-hospital"/></svg>Hospitals</a>
+  <a href="../profile/"><svg class="ic"><use href="#i-profile"/></svg>Profile</a>
+</nav>
 
 <script src="../shared/api.js"></script>
 <script>
 const ARTICLES = [
   {
-    id: "parvo",
-    title: "ไวรัสพาร์โว",
-    subtitle: "Canine Parvovirus",
-    emoji: "🤮",
-    tags: ["ลูกหมา","ท้องเสียเลือด","อาเจียน"],
-    severity: "RED",
+    id: "parvo", title: "ไวรัสพาร์โว", subtitle: "Canine Parvovirus",
+    icon: "a-parvo", severity: "RED",
+    tags: ["ลูกหมา", "ท้องเสียเลือด", "อาเจียน"],
     body: `พาร์โวเป็นไวรัสที่ติดต่อง่ายและรุนแรง มักพบในลูกสุนัขอายุน้อยกว่า 1 ปีที่ยังไม่ได้ฉีดวัคซีน
 
 อาการเด่น
@@ -51,12 +181,9 @@ const ARTICLES = [
 หากสงสัย ให้พาไป รพ.สัตว์ทันที — โรคนี้มีอัตราตายสูงหากไม่รักษา`,
   },
   {
-    id: "heatstroke",
-    title: "ฮีตสโตรก",
-    subtitle: "Heat Stroke",
-    emoji: "🌡️",
-    tags: ["หอบ","ร้อน","หน้าสั้น"],
-    severity: "RED",
+    id: "heatstroke", title: "ฮีตสโตรก", subtitle: "Heat Stroke",
+    icon: "a-heat", severity: "RED",
+    tags: ["หอบ", "ร้อน", "หน้าสั้น"],
     body: `Heat Stroke เกิดจากอุณหภูมิร่างกายสุนัขสูงเกิน 41°C มักพบในฤดูร้อน หรือสุนัขที่ถูกทิ้งในรถ
 
 สุนัขเสี่ยงสูง
@@ -69,12 +196,9 @@ const ARTICLES = [
 ลดอุณหภูมิด้วยน้ำเย็น (ไม่ใช่น้ำแข็ง) ที่หู ท้อง ขาหนีบ — และรีบพาไป รพ.สัตว์`,
   },
   {
-    id: "ehrlichia",
-    title: "โรคจากเห็บ",
-    subtitle: "Ehrlichiosis & Babesiosis",
-    emoji: "🕷️",
-    tags: ["เห็บ","เลือดกำเดา","เหงือกซีด"],
-    severity: "ORANGE",
+    id: "ehrlichia", title: "โรคจากเห็บ", subtitle: "Ehrlichiosis & Babesiosis",
+    icon: "a-tick", severity: "ORANGE",
+    tags: ["เห็บ", "เลือดกำเดา", "เหงือกซีด"],
     body: `ประเทศไทยพบโรค Ehrlichia canis และ Babesia บ่อยในพื้นที่เขตร้อน
 
 Ehrlichia
@@ -87,12 +211,9 @@ Babesia
 ใช้ยาป้องกันเห็บทุกเดือน (NexGard / Bravecto / Simparica) + ตรวจเช็คเห็บหลังพาไปเดินสวน`,
   },
   {
-    id: "vaccination",
-    title: "ตารางวัคซีน",
-    subtitle: "สำหรับลูกสุนัข",
-    emoji: "💉",
-    tags: ["วัคซีน","ป้องกัน"],
-    severity: "GREEN",
+    id: "vaccination", title: "ตารางวัคซีน", subtitle: "สำหรับลูกสุนัข",
+    icon: "a-vacc", severity: "GREEN",
+    tags: ["วัคซีน", "ป้องกัน"],
     body: `โปรแกรมวัคซีนมาตรฐานในไทย
 • 6-8 สัปดาห์: วัคซีนรวม DHPP เข็มที่ 1
 • 10-12 สัปดาห์: DHPP เข็มที่ 2
@@ -103,12 +224,9 @@ Babesia
 โรคฉี่หนู (Lepto), Kennel Cough, Corona`,
   },
   {
-    id: "when-to-worry",
-    title: "สัญญาณที่ต้องไป รพ.ทันที",
-    subtitle: "Emergency Red Flags",
-    emoji: "⚠️",
+    id: "when-to-worry", title: "สัญญาณที่ต้องไป รพ.ทันที", subtitle: "Emergency Red Flags",
+    icon: "a-alert", severity: "RED",
     tags: ["ฉุกเฉิน"],
-    severity: "RED",
     body: `หากพบอาการต่อไปนี้ ให้พาไป รพ.สัตว์ทันที (24 ชม.):
 
 • ชัก, หมดสติ, เรียกไม่ตอบ
@@ -135,31 +253,33 @@ Babesia
     );
     if (items.length === 0) {
       container.innerHTML = `
-        <div class="empty">
-          <div class="emoji">🔍</div>
+        <div class="empty-state">
+          <svg><use href="#i-search"/></svg>
           <h3>ไม่พบบทความ</h3>
           <p>ลองค้นหาด้วยคำอื่น</p>
         </div>`;
       return;
     }
-    container.innerHTML = items.map(a => {
-      const m = DW.triage.meta(a.severity);
-      return `
-        <div class="card">
-          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
-            <div style="font-size:36px;">${a.emoji}</div>
-            <div style="flex:1;min-width:0;">
-              <h2 style="margin:0;">${a.title}</h2>
-              <div class="muted" style="margin-top:2px;">${a.subtitle}</div>
-            </div>
-            <span class="chip ${m.cls.toLowerCase()}">${m.label}</span>
+    container.innerHTML = items.map(a => `
+      <div class="article-card" data-id="${a.id}">
+        <div class="article-head">
+          <div class="article-icon ${a.severity}"><svg><use href="#${a.icon}"/></svg></div>
+          <div class="article-meta">
+            <div class="article-title">${a.title}</div>
+            <div class="article-sub">${a.subtitle}</div>
           </div>
-          <div style="margin:0 0 12px;">
-            ${a.tags.map(t => `<span class="chip">#${t}</span>`).join('')}
-          </div>
-          <p style="white-space:pre-line;font-size:14px;margin:0;color:var(--text-2);">${a.body}</p>
-        </div>`;
-    }).join("");
+          <svg class="article-chev"><use href="#i-chev"/></svg>
+        </div>
+        <div class="article-body">${a.body}</div>
+        <div class="article-tags">
+          ${a.tags.map(t => `<span class="tag-chip">#${t}</span>`).join('')}
+        </div>
+      </div>
+    `).join("");
+
+    document.querySelectorAll(".article-card").forEach(card => {
+      card.querySelector(".article-head").onclick = () => card.classList.toggle("open");
+    });
   }
 
   DW.els.$("#search").addEventListener("input", e => render(e.target.value));

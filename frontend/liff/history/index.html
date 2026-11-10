@@ -6,75 +6,248 @@
   <title>ประวัติการประเมิน — DOGGYWELL</title>
   <link rel="stylesheet" href="../shared/style.css">
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>
+    :root { --cocoa: #8B6B4A; --cocoa-dark: #6F5235; }
+    body { background: var(--surface-2); padding-bottom: calc(86px + env(safe-area-inset-bottom)); font-size: 14px; }
+
+    .t-h1    { font-family: var(--font-display); font-weight: 700; font-size: 18px; letter-spacing: -0.2px; }
+    .t-sub   { font-size: 12px; opacity: 0.9; }
+
+    .hist-header {
+      background: linear-gradient(135deg, var(--cocoa) 0%, var(--cocoa-dark) 100%);
+      color: white; padding: 18px 20px 22px;
+      position: sticky; top: 0; z-index: 20;
+    }
+    .hist-header h1 { margin: 0; }
+    .hist-header .sub { margin-top: 3px; }
+
+    main { padding: 14px; max-width: 480px; margin: 0 auto; }
+
+    /* Filter dogs */
+    .dog-filter {
+      display: flex; gap: 8px; overflow-x: auto;
+      padding: 0 0 12px; margin-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .dog-filter::-webkit-scrollbar { display: none; }
+    .dog-chip {
+      flex-shrink: 0; padding: 7px 14px; border-radius: var(--r-full);
+      background: white; border: 1px solid var(--border);
+      font-size: 13px; font-weight: 500; color: var(--text-2);
+      cursor: pointer; white-space: nowrap;
+    }
+    .dog-chip.active {
+      background: var(--cocoa); border-color: var(--cocoa);
+      color: white; font-weight: 600;
+    }
+
+    .assess-card {
+      background: white; border-radius: var(--r-lg);
+      padding: 14px; margin-bottom: 10px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      position: relative;
+    }
+    .assess-head {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 8px;
+    }
+    .triage-dot {
+      width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;
+      box-shadow: 0 0 0 3px rgba(0,0,0,.04);
+    }
+    .triage-dot.RED    { background: var(--red); }
+    .triage-dot.ORANGE { background: var(--orange); }
+    .triage-dot.YELLOW { background: var(--yellow); }
+    .triage-dot.GREEN  { background: var(--green); }
+
+    .triage-label {
+      font-weight: 700; font-size: 13px;
+    }
+    .triage-label.RED    { color: #B91C1C; }
+    .triage-label.ORANGE { color: #B45309; }
+    .triage-label.YELLOW { color: #A16207; }
+    .triage-label.GREEN  { color: #047857; }
+
+    .assess-time {
+      margin-left: auto;
+      font-size: 11px; color: var(--text-3);
+    }
+
+    .assess-disease {
+      font-weight: 700; font-size: 15px;
+      margin-bottom: 4px;
+    }
+    .assess-dog {
+      font-size: 12px; color: var(--text-3); margin-bottom: 10px;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .assess-dog svg { width: 13px; height: 13px; stroke: currentColor; stroke-width: 1.8; fill: none; }
+
+    .assess-symptoms {
+      display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px;
+    }
+    .sym-chip {
+      padding: 3px 10px; border-radius: var(--r-full);
+      background: var(--surface-2); color: var(--text-2);
+      font-size: 11px; font-weight: 500;
+    }
+    .assess-rec {
+      font-size: 13px; color: var(--text-2); line-height: 1.5;
+      padding-top: 10px; border-top: 1px solid var(--divider);
+    }
+    .rule-code { font-size: 10px; color: var(--text-3); margin-top: 6px; font-family: monospace; }
+
+    .empty-state {
+      padding: 50px 20px; text-align: center;
+      background: white; border-radius: var(--r-lg);
+      border: 1px solid var(--border); margin: 8px 0;
+    }
+    .empty-state svg {
+      width: 72px; height: 72px; stroke: var(--text-3);
+      stroke-width: 1.2; fill: none; margin-bottom: 12px;
+    }
+    .empty-state h3 { margin: 6px 0 4px; font-size: 16px; }
+    .empty-state p { margin: 0; color: var(--text-3); font-size: 13px; line-height: 1.6; }
+
+    .btm-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: white; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+    }
+    .btm-nav a {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      color: #9CA3AF; font-size: 12px; padding: 4px; text-decoration: none;
+    }
+    .btm-nav a .ic { width: 24px; height: 24px; stroke: currentColor; stroke-width: 1.7; fill: none; }
+    .btm-nav a.active { color: var(--green); font-weight: 700; }
+
+    .hidden { display: none !important; }
+  </style>
 </head>
 <body>
 
-<header class="app-header">
-  <div class="wrap">
-    <span class="emoji">📋</span>
-    <div>
-      <h1>ประวัติการประเมิน</h1>
-      <div class="sub">ดูผลที่เคยประเมินไว้ทั้งหมด</div>
-    </div>
-  </div>
-</header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-hospital" viewBox="0 0 24 24"><path d="M5 21V10l7-5 7 5v11"/><path d="M9 21v-7h6v7"/><path d="M12 7v3M10.5 8.5h3"/></symbol>
+    <symbol id="i-profile" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+    <symbol id="i-dog" viewBox="0 0 24 24"><path d="M5 10c0-3 2-5 4-5 1 0 2 .5 2.5 1.5M19 10c0-3-2-5-4-5-1 0-2 .5-2.5 1.5"/><path d="M4 12c0 5 4 8 8 8s8-3 8-8c0-3-2-5-4-6l-2 2h-4l-2-2c-2 1-4 3-4 6z"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8"/><path d="M3 13v7h18v-7"/><path d="M3 13h5l2 3h4l2-3h5"/></symbol>
+  </defs>
+</svg>
 
-<main class="pull-up">
-  <div id="loading" class="loading">กำลังโหลด...</div>
+<div class="hist-header">
+  <h1 class="t-h1">ประวัติการประเมิน</h1>
+  <div class="sub t-sub">ดูผลที่เคยประเมินไว้ทั้งหมด</div>
+</div>
+
+<main>
+  <div class="dog-filter" id="dog-filter"></div>
+  <div id="loading" class="loading">กำลังโหลด…</div>
   <div id="list"></div>
-  <p id="debug" class="muted" style="font-size:10px;margin-top:20px;text-align:center;word-break:break-all;opacity:0.5;"></p>
 </main>
+
+<nav class="btm-nav">
+  <a href="../"><svg class="ic"><use href="#i-home"/></svg>Home</a>
+  <a href="#" class="active"><svg class="ic"><use href="#i-history"/></svg>History</a>
+  <a href="../findvet/"><svg class="ic"><use href="#i-hospital"/></svg>Hospitals</a>
+  <a href="../profile/"><svg class="ic"><use href="#i-profile"/></svg>Profile</a>
+</nav>
 
 <script src="../shared/api.js"></script>
 <script>
 (async function () {
   await DW.init("history");
-  const uid = DW.user?.userId || "?";
-  const mode = uid.startsWith("U-DEV-") ? "⚠️ MOCK" : "✅ LINE";
-  DW.els.$("#debug").textContent = `${mode} · user=${uid}`;
-  const list = await DW.api.get("/api/history");
-  DW.els.$("#loading").classList.add("hidden");
-  const container = DW.els.$("#list");
+  const { $ } = DW.els;
 
-  if (list.length === 0) {
-    container.innerHTML = `
-      <div class="card elevated">
-        <div class="empty">
-          <div class="emoji">📭</div>
-          <h3>ยังไม่มีประวัติ</h3>
-          <p>กลับไปที่แชท แล้วกดเมนู 🩺 ประเมินอาการ<br>เพื่อเริ่มประเมินกับบอทค่ะ</p>
-        </div>
-      </div>`;
-    return;
+  const TRIAGE = {
+    RED:    { label: "ฉุกเฉิน" },
+    ORANGE: { label: "เร่งด่วน" },
+    YELLOW: { label: "ควรไปพบ" },
+    GREEN:  { label: "ไม่เร่งด่วน" },
+  };
+
+  let allAssessments = [];
+  let dogs = [];
+  let activeDogId = null; // null = all
+
+  function fmtDate(iso) {
+    try {
+      const d = new Date(iso);
+      return d.toLocaleDateString("th-TH", { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    } catch { return iso; }
   }
 
-  const dogs = await DW.api.get("/api/dogs");
-  const dogMap = Object.fromEntries(dogs.map(d => [d.id, d.name]));
-  const TRIAGE_ICON = { RED: "🚨", ORANGE: "⚠️", YELLOW: "💡", GREEN: "✅" };
+  function renderFilter() {
+    const chips = [`<div class="dog-chip ${activeDogId === null ? 'active' : ''}" data-id="">ทั้งหมด</div>`];
+    dogs.forEach(d => {
+      chips.push(`<div class="dog-chip ${activeDogId === d.id ? 'active' : ''}" data-id="${d.id}">${d.name}</div>`);
+    });
+    $("#dog-filter").innerHTML = chips.join('');
+    document.querySelectorAll(".dog-chip").forEach(c => {
+      c.onclick = () => {
+        activeDogId = c.dataset.id ? +c.dataset.id : null;
+        renderFilter();
+        renderList();
+      };
+    });
+  }
 
-  container.innerHTML = list.map(a => {
-    const m = DW.triage.meta(a.triage_level);
-    const icon = TRIAGE_ICON[m.cls] || "";
-    return `
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
-          <div style="flex:1;min-width:0;">
-            <div style="font-weight:700;font-size:16px;">
-              <span class="chip ${m.cls.toLowerCase()}">${icon} ${m.label}</span>
-            </div>
-            <div style="margin-top:6px;font-weight:600;">${a.suspected_disease || '—'}</div>
-            <div class="muted" style="margin-top:2px;">
-              🐕 ${dogMap[a.dog_id] || 'ไม่ระบุ'} · ${DW.fmtDate(a.created_at)}
-            </div>
+  function renderList() {
+    const container = $("#list");
+    $("#loading").classList.add("hidden");
+
+    let list = allAssessments;
+    if (activeDogId) list = list.filter(a => a.dog_id === activeDogId);
+
+    if (list.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <svg><use href="#i-inbox"/></svg>
+          <h3>ยังไม่มีประวัติ</h3>
+          <p>กลับไปที่แชท แล้วกดเมนู <b>ประเมินอาการ</b><br>เพื่อเริ่มประเมินกับบอทค่ะ</p>
+        </div>`;
+      return;
+    }
+
+    const dogMap = Object.fromEntries(dogs.map(d => [d.id, d.name]));
+    container.innerHTML = list.map(a => {
+      const meta = TRIAGE[a.triage_level] || TRIAGE.GREEN;
+      const sym = (a.extracted_symptoms || []).slice(0, 5)
+        .map(s => `<span class="sym-chip">${s}</span>`).join('');
+      return `
+        <div class="assess-card">
+          <div class="assess-head">
+            <div class="triage-dot ${a.triage_level}"></div>
+            <div class="triage-label ${a.triage_level}">${meta.label} · ${a.triage_level}</div>
+            <div class="assess-time">${fmtDate(a.created_at)}</div>
           </div>
-        </div>
-        <div style="margin:10px 0;">
-          ${(a.extracted_symptoms || []).map(s => `<span class="chip">${s}</span>`).join(' ')}
-        </div>
-        <p style="margin:0;font-size:13px;color:var(--text-2);">${a.recommendation || ''}</p>
-        <p class="muted" style="margin:10px 0 0;font-size:11px;">rule: ${a.matched_rule_code || '—'}</p>
-      </div>`;
-  }).join("");
+          <div class="assess-disease">${a.suspected_disease || 'ไม่พบโรคที่สงสัย'}</div>
+          <div class="assess-dog">
+            <svg><use href="#i-dog"/></svg>${dogMap[a.dog_id] || 'ไม่ระบุ'}
+          </div>
+          ${sym ? `<div class="assess-symptoms">${sym}</div>` : ''}
+          <div class="assess-rec">${a.recommendation || ''}</div>
+          ${a.matched_rule_code ? `<div class="rule-code">rule: ${a.matched_rule_code}</div>` : ''}
+        </div>`;
+    }).join('');
+  }
+
+  try {
+    [allAssessments, dogs] = await Promise.all([
+      DW.api.get("/api/history"),
+      DW.api.get("/api/dogs"),
+    ]);
+  } catch (e) {
+    console.error(e);
+    allAssessments = []; dogs = [];
+  }
+
+  renderFilter();
+  renderList();
 })();
 </script>
 </body>
