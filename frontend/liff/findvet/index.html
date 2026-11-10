@@ -8,63 +8,37 @@
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <style>
     :root { --cocoa: #8B6B4A; --cocoa-dark: #6F5235; --cocoa-soft: #F5EDE2; }
-    body { background: var(--surface-2); padding-bottom: 72px; }
+    body { background: var(--surface-2); padding-bottom: 76px; font-size: 14px; }
 
+    /* ---- typography scale ---- */
+    .t-h1    { font-family: var(--font-display); font-weight: 700; font-size: 18px; letter-spacing: -0.2px; }
+    .t-sub   { font-size: 12px; opacity: 0.9; }
+    .t-name  { font-weight: 700; font-size: 15px; }
+    .t-body  { font-size: 13px; color: var(--text-2); }
+    .t-meta  { font-size: 12px; color: var(--text-2); }
+    .t-small { font-size: 11px; color: var(--text-3); }
+
+    /* ---- header ---- */
     .findvet-header {
       background: linear-gradient(135deg, var(--cocoa) 0%, var(--cocoa-dark) 100%);
       color: white; padding: 18px 20px 20px;
-      display: flex; align-items: flex-start; justify-content: space-between;
       position: sticky; top: 0; z-index: 20;
     }
-    .findvet-header h1 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 18px; letter-spacing: -0.2px; }
-    .findvet-header .sub { font-size: 12px; opacity: 0.9; margin-top: 3px; }
-    .findvet-header #radius-label { font-weight: 700; }
-    .findvet-header .close { background: transparent; border: none; color: white; font-size: 22px; cursor: pointer; padding: 4px 8px; }
+    .findvet-header h1 { margin: 0; }
+    .findvet-header .sub { margin-top: 3px; }
 
-    /* Top action bar — SOS + search + locate */
+    /* ---- top bar (locate only) ---- */
     .top-actions { background: white; padding: 12px 14px; border-bottom: 1px solid var(--border); }
-    .sos-btn {
-      display: flex; align-items: center; gap: 12px;
-      width: 100%; padding: 12px 14px; margin-bottom: 10px;
-      background: linear-gradient(135deg, #EF4444, #DC2626); color: white;
-      border: none; border-radius: var(--r);
-      box-shadow: 0 6px 16px rgba(239,68,68,.28);
-      font-family: inherit; font-weight: 700; text-align: left;
-      cursor: pointer;
-    }
-    .sos-btn .sos-ico {
-      width: 40px; height: 40px; border-radius: 50%;
-      background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center;
-      font-size: 22px; flex-shrink: 0;
-    }
-    .sos-btn .sos-text { flex: 1; }
-    .sos-btn .sos-title { font-size: 15px; letter-spacing: .2px; }
-    .sos-btn .sos-sub { font-size: 11px; opacity: .9; font-weight: 500; margin-top: 2px; }
-    .sos-btn:active { transform: scale(.98); }
-
-    .search-row { display: flex; gap: 8px; align-items: center; }
-    .search-box {
-      flex: 1; position: relative;
-    }
-    .search-box input {
-      width: 100%; padding: 10px 14px 10px 36px;
-      border: 1px solid var(--border); border-radius: var(--r-full);
-      background: var(--surface-2); font-size: 14px; font-family: inherit;
-    }
-    .search-box input:focus { outline: none; border-color: var(--cocoa); background: white; }
-    .search-box::before {
-      content: "🔍"; position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
-      font-size: 14px; opacity: .6;
-    }
     .locate-btn {
-      padding: 10px 14px; border-radius: var(--r-full);
+      width: 100%; padding: 11px 14px;
+      border-radius: var(--r);
       background: var(--cocoa-soft); border: 1px solid var(--cocoa);
       color: var(--cocoa-dark); font-size: 13px; font-weight: 600;
-      white-space: nowrap; cursor: pointer; display: flex; align-items: center; gap: 4px;
+      cursor: pointer; font-family: inherit;
     }
     .locate-btn.on { background: var(--cocoa); color: white; }
 
-    /* Map */
+    /* ---- map ---- */
     .map-wrap { position: relative; height: 200px; overflow: hidden;
       background-image:
         linear-gradient(135deg, #E5EFE4 0%, #D8E8D6 100%),
@@ -81,47 +55,40 @@
       box-shadow: 0 4px 10px rgba(0,0,0,.25);
       transform: translate(-50%, -100%); cursor: pointer;
     }
-    .map-pin:hover { transform: translate(-50%, -103%) scale(1.1); }
     .map-you {
       position: absolute; width: 14px; height: 14px; border-radius: 50%;
       background: #1D4ED8; border: 3px solid white;
       box-shadow: 0 0 0 4px rgba(29,78,216,.25);
       transform: translate(-50%, -50%);
     }
-    .view-toggle {
-      position: absolute; right: 12px; top: 12px; z-index: 5;
-      background: white; border: 1px solid var(--border); border-radius: 10px;
-      padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
-      box-shadow: var(--shadow-sm);
-    }
 
-    /* Filters */
+    /* ---- filter chips (ใช้แค่ 2 ตัวหลัก) ---- */
     .filter-bar {
-      display: flex; gap: 8px; overflow-x: auto;
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
       padding: 12px 14px; background: white; border-bottom: 1px solid var(--border);
-      scrollbar-width: none;
     }
-    .filter-bar::-webkit-scrollbar { display: none; }
     .fchip {
-      flex-shrink: 0; padding: 7px 14px; border-radius: var(--r-full);
+      padding: 8px 12px; border-radius: var(--r-full);
       background: var(--surface-2); border: 1px solid var(--border);
       font-size: 13px; font-weight: 500; color: var(--text-2);
-      cursor: pointer; white-space: nowrap; transition: all .15s;
+      text-align: center; cursor: pointer; transition: all .15s;
     }
     .fchip.active { background: var(--green-soft); border-color: var(--green); color: #047857; font-weight: 600; }
 
+    /* ---- results head ---- */
     .results-head {
       display: flex; justify-content: space-between; align-items: center;
       padding: 14px 16px 8px;
     }
-    .results-head .count { font-weight: 700; font-size: 15px; }
-    .results-head .sort { color: var(--green); font-size: 13px; font-weight: 500; }
+    .results-head .count { font-weight: 700; font-size: 14px; }
+    .results-head .sort  { color: var(--green); font-size: 13px; font-weight: 500; }
 
+    /* ---- card ---- */
     .vet-card {
       background: white; margin: 0 14px 10px;
       border-radius: var(--r-lg); padding: 14px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border); box-shadow: var(--shadow-sm);
       display: flex; gap: 12px; cursor: pointer;
       transition: transform .12s;
     }
@@ -133,42 +100,47 @@
       font-weight: 700; font-size: 14px; flex-shrink: 0;
     }
     .vet-body { flex: 1; min-width: 0; }
-    .vet-name { font-weight: 700; font-size: 16px; margin-bottom: 2px; display: flex; align-items: center; gap: 6px; }
-    .vet-fav { margin-left: auto; font-size: 18px; opacity: .3; cursor: pointer; padding: 0 4px; }
-    .vet-fav.on { opacity: 1; color: #F59E0B; }
-    .vet-addr { color: var(--text-3); font-size: 12px; margin-bottom: 8px; }
-    .vet-meta { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--text-2); margin-bottom: 10px; }
-    .vet-meta span { display: inline-flex; align-items: center; gap: 4px; }
-    .vet-meta .ic { color: var(--green); }
-    .vet-meta .star { color: #F59E0B; }
-    .vet-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 10px; }
-    .vet-tags .tag {
-      padding: 2px 8px; border-radius: var(--r-full); font-size: 11px; font-weight: 500;
-      background: var(--blue-soft); color: #1D4ED8;
+    .vet-head { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+    .vet-head .name { flex: 1; }
+    .vet-fav {
+      font-size: 18px; opacity: .3; cursor: pointer; padding: 0 4px;
+      font-family: serif; line-height: 1;
     }
-    .vet-tags .tag.em { background: var(--red-soft); color: #B91C1C; }
-    .vet-tags .tag.h  { background: var(--green-soft); color: #047857; }
-    .vet-actions { display: flex; gap: 8px; }
+    .vet-fav.on { opacity: 1; color: #F59E0B; }
+    .vet-addr { margin-bottom: 8px; }
+    .vet-meta {
+      display: flex; flex-wrap: wrap; gap: 12px;
+      margin-bottom: 10px;
+    }
+    .vet-meta .dot { color: var(--text-3); }
+
+    /* ---- symmetric 2-button row ---- */
+    .vet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .vet-btn {
-      flex: 1; padding: 10px; border-radius: 10px;
+      padding: 10px 12px; border-radius: 10px;
       font-size: 14px; font-weight: 600; text-align: center;
       border: none; cursor: pointer; text-decoration: none;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: inherit;
     }
     .vet-btn.call { background: white; color: var(--green); border: 1.5px solid var(--green); }
     .vet-btn.nav  { background: var(--green); color: white; }
 
+    /* ---- bottom nav ---- */
     .btm-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
       background: white; border-top: 1px solid var(--border);
-      display: flex; justify-content: space-around;
+      display: grid; grid-template-columns: repeat(4, 1fr);
       padding: 8px 0 max(8px, env(safe-area-inset-bottom));
     }
     .btm-nav a {
-      flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
-      color: var(--text-3); font-size: 11px; padding: 4px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      color: var(--text-3); font-size: 11px; padding: 4px; text-decoration: none;
     }
-    .btm-nav a .ic { font-size: 20px; }
+    .btm-nav a .ic {
+      width: 22px; height: 22px; display: block;
+      stroke: currentColor; stroke-width: 1.8; fill: none;
+    }
     .btm-nav a.active { color: var(--green); font-weight: 600; }
 
     .warning-box {
@@ -177,7 +149,6 @@
       border-radius: var(--r); font-size: 12px; color: #78350F;
     }
 
-    /* Skeleton */
     .skel-card { margin: 0 14px 10px; }
     .skel-line { background: linear-gradient(90deg, #EEE 0%, #F5F5F5 50%, #EEE 100%);
       background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: 4px; }
@@ -187,31 +158,15 @@
 <body>
 
 <div class="findvet-header">
-  <div>
-    <h1>ค้นหา รพ.สัตว์ใกล้เคียง</h1>
-    <div class="sub">ในรัศมี <span id="radius-label">5</span> กม. จากคุณ</div>
-  </div>
-  <button class="close" onclick="if(typeof liff!=='undefined'&&liff.isInClient&&liff.isInClient())liff.closeWindow();else history.back();">✕</button>
+  <h1 class="t-h1">ค้นหา รพ.สัตว์ใกล้เคียง</h1>
+  <div class="sub t-sub">ในรัศมี <span id="radius-label">5</span> กม. จากคุณ</div>
 </div>
 
 <div class="top-actions">
-  <button class="sos-btn" id="sos">
-    <div class="sos-ico">🆘</div>
-    <div class="sos-text">
-      <div class="sos-title">โทรฉุกเฉิน — รพ. 24 ชม. ที่ใกล้สุด</div>
-      <div class="sos-sub">แตะเพื่อโทรหาโรงพยาบาลสัตว์ที่พร้อมรับเคสฉุกเฉิน</div>
-    </div>
-  </button>
-  <div class="search-row">
-    <div class="search-box">
-      <input id="q" type="text" placeholder="ค้นหาชื่อ รพ. หรือย่าน…">
-    </div>
-    <button class="locate-btn" id="locate">📍 GPS</button>
-  </div>
+  <button class="locate-btn" id="locate">ใช้ตำแหน่งปัจจุบัน</button>
 </div>
 
 <div class="map-wrap" id="map">
-  <div class="view-toggle" id="toggle-view">📋 รายการ</div>
   <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
     <path d="M -20,110 Q 100,70 200,100 T 420,90" stroke="#B5CFB5" stroke-width="18" fill="none" opacity=".6"/>
     <path d="M 50,-20 Q 80,80 120,140 T 180,240" stroke="#B5CFB5" stroke-width="12" fill="none" opacity=".6"/>
@@ -227,26 +182,37 @@
 
 <div class="filter-bar">
   <div class="fchip active" data-f="all">ทั้งหมด</div>
-  <div class="fchip" data-f="24h">⏰ เปิด 24 ชม.</div>
-  <div class="fchip" data-f="near">📍 ≤ 2 กม.</div>
-  <div class="fchip" data-f="fav">⭐ รายโปรด</div>
+  <div class="fchip" data-f="24h">เปิด 24 ชม.</div>
+  <div class="fchip" data-f="fav">รายโปรด</div>
 </div>
 
 <div class="results-head">
   <div class="count"><span id="total">0</span> แห่งใกล้คุณ</div>
-  <div class="sort">↕ ใกล้สุด</div>
+  <div class="sort">ใกล้สุด</div>
 </div>
 
 <div id="loading"></div>
 <div id="results"></div>
 
-<div class="warning-box">⚠ ข้อมูล รพ. อ้างอิง Google Maps — ก่อนเดินทางควรโทรเช็คเวลาเปิด-ปิดอีกครั้ง</div>
+<div class="warning-box">ข้อมูล รพ. อ้างอิง Google Maps — ก่อนเดินทางควรโทรเช็คเวลาเปิด-ปิดอีกครั้ง</div>
 
 <nav class="btm-nav">
-  <a href="../"><span class="ic">🏠</span>Home</a>
-  <a href="../history/"><span class="ic">🕓</span>History</a>
-  <a href="#" class="active"><span class="ic">🏥</span>Hospitals</a>
-  <a href="../profile/"><span class="ic">👤</span>Profile</a>
+  <a href="../">
+    <svg class="ic" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+    Home
+  </a>
+  <a href="../history/">
+    <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    History
+  </a>
+  <a href="#" class="active">
+    <svg class="ic" viewBox="0 0 24 24"><path d="M5 21V10l7-5 7 5v11"/><path d="M10 21v-6h4v6"/><path d="M12 7v3M10.5 8.5h3"/></svg>
+    Hospitals
+  </a>
+  <a href="../profile/">
+    <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+    Profile
+  </a>
 </nav>
 
 <script src="../shared/api.js"></script>
@@ -291,11 +257,10 @@
     const r = $("#results");
     const pins = $("#map-pins");
     if (list.length === 0) {
-      r.innerHTML = `<div class="empty"><div class="emoji">😿</div><h3>ไม่พบ รพ.</h3><p>ลองเปลี่ยนตัวกรอง หรือขยายรัศมีการค้นหา</p></div>`;
+      r.innerHTML = `<div class="empty"><h3>ไม่พบ รพ.</h3><p>ลองเปลี่ยนตัวกรอง หรือขยายรัศมีการค้นหา</p></div>`;
       pins.innerHTML = "";
       return;
     }
-    // Map pins (first 5)
     const pinLayout = [
       { l: 32, t: 40 }, { l: 68, t: 38 }, { l: 22, t: 72 }, { l: 75, t: 66 }, { l: 58, t: 30 }
     ];
@@ -306,7 +271,7 @@
     r.innerHTML = list.map((v, i) => {
       const num = i + 1;
       const dist = v._dist != null ? v._dist.toFixed(1) + ' กม.' : '—';
-      const hours = v.is_24h ? '24 ชม.' : '08:00-22:00';
+      const hours = v.is_24h ? '24 ชม.' : '08:00–22:00';
       const rating = (4.3 + ((num * 0.17) % 0.7)).toFixed(1);
       const phone = v.phone || '02-XXX-XXXX';
       const mapsUrl = (v.latitude && v.longitude)
@@ -314,29 +279,25 @@
         : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.name + ' ' + (v.address||''))}`;
       const detailUrl = `detail.html?id=${v.id}`;
       const favOn = favs.has(v.id);
-      const tags = [];
-      if (v.is_24h) tags.push('<span class="tag em">🚨 24 ชม.</span>');
-      if (v.accepts_emergency) tags.push('<span class="tag em">ฉุกเฉิน</span>');
-      tags.push('<span class="tag">X-ray</span>');
-      tags.push('<span class="tag h">ผ่าตัด</span>');
       return `
-        <div class="vet-card" id="v-${v.id}">
+        <div class="vet-card" id="v-${v.id}" onclick="location.href='${detailUrl}'">
           <div class="vet-badge">${num}</div>
           <div class="vet-body">
-            <div class="vet-name">
-              <span onclick="location.href='${detailUrl}'" style="flex:1;cursor:pointer;">${v.name}</span>
+            <div class="vet-head">
+              <span class="name t-name">${v.name}</span>
               <span class="vet-fav ${favOn?'on':''}" onclick="event.stopPropagation();_tfav(${v.id});">${favOn?'★':'☆'}</span>
             </div>
-            <div class="vet-addr" onclick="location.href='${detailUrl}'">${v.address || ''}</div>
-            <div class="vet-meta" onclick="location.href='${detailUrl}'">
-              <span><span class="ic">📍</span>${dist}</span>
-              <span><span class="ic">🕓</span>${hours}</span>
-              <span><span class="star">⭐</span>${rating}</span>
+            <div class="vet-addr t-body">${v.address || ''}</div>
+            <div class="vet-meta t-meta">
+              <span>${dist}</span>
+              <span class="dot">·</span>
+              <span>${hours}</span>
+              <span class="dot">·</span>
+              <span>${rating}</span>
             </div>
-            <div class="vet-tags" onclick="location.href='${detailUrl}'">${tags.join('')}</div>
             <div class="vet-actions">
-              <a class="vet-btn call" href="tel:${phone}" onclick="event.stopPropagation();">📞 โทร</a>
-              <a class="vet-btn nav" target="_blank" href="${mapsUrl}" onclick="event.stopPropagation();">◈ นำทาง</a>
+              <a class="vet-btn call" href="tel:${phone}" onclick="event.stopPropagation();">โทร</a>
+              <a class="vet-btn nav" target="_blank" href="${mapsUrl}" onclick="event.stopPropagation();">นำทาง</a>
             </div>
           </div>
         </div>`;
@@ -346,47 +307,25 @@
   function applyFilter() {
     recompute();
     let list = allVets.slice();
-    const q = $("#q").value.trim().toLowerCase();
-    if (q) list = list.filter(v =>
-      (v.name || '').toLowerCase().includes(q) ||
-      (v.address || '').toLowerCase().includes(q) ||
-      (v.district || '').toLowerCase().includes(q)
-    );
     if (activeFilter === "24h")  list = list.filter(v => v.is_24h);
-    if (activeFilter === "near") list = list.filter(v => (v._dist ?? 99) <= 2);
     if (activeFilter === "fav")  list = list.filter(v => favs.has(v.id));
     render(list);
   }
 
-  // SOS → call nearest 24h hospital
-  $("#sos").onclick = () => {
-    recompute();
-    const em = allVets.filter(v => v.is_24h).sort((a,b) => (a._dist??99) - (b._dist??99))[0] || allVets[0];
-    if (!em) { alert("ไม่พบข้อมูล รพ. ในระบบ"); return; }
-    if (!confirm(`โทรหา ${em.name}\n${em.phone || 'ไม่ระบุเบอร์'}?`)) return;
-    if (em.phone) location.href = `tel:${em.phone}`;
-  };
-
-  // GPS
   $("#locate").onclick = () => {
     if (!navigator.geolocation) { alert("อุปกรณ์นี้ไม่รองรับตำแหน่ง"); return; }
-    $("#locate").textContent = "📍 กำลังหา…";
+    $("#locate").textContent = "กำลังหาตำแหน่ง…";
     navigator.geolocation.getCurrentPosition(
       pos => {
         userPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
         $("#locate").classList.add("on");
-        $("#locate").textContent = "📍 ใช้งานอยู่";
+        $("#locate").textContent = "ใช้ตำแหน่งปัจจุบันอยู่";
         applyFilter();
       },
-      err => { $("#locate").textContent = "📍 GPS"; alert("ไม่สามารถระบุตำแหน่งได้: " + err.message); }
+      err => { $("#locate").textContent = "ใช้ตำแหน่งปัจจุบัน"; alert("ไม่สามารถระบุตำแหน่งได้"); }
     );
   };
 
-  // Search
-  let qTimer;
-  $("#q").oninput = () => { clearTimeout(qTimer); qTimer = setTimeout(applyFilter, 200); };
-
-  // Filters
   $$(".fchip").forEach(c => c.onclick = () => {
     $$(".fchip").forEach(x => x.classList.remove("active"));
     c.classList.add("active");
@@ -394,15 +333,6 @@
     applyFilter();
   });
 
-  // Toggle map/list
-  $("#toggle-view").onclick = () => {
-    const m = $("#map");
-    const hidden = m.style.display === "none";
-    m.style.display = hidden ? "block" : "none";
-    $("#toggle-view").textContent = hidden ? "📋 รายการ" : "🗺 แผนที่";
-  };
-
-  // Skeleton loading
   $("#loading").innerHTML = Array(3).fill(0).map(() => `
     <div class="vet-card skel-card">
       <div class="skel-line" style="width:30px;height:30px;border-radius:50%;flex-shrink:0;"></div>
