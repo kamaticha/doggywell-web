@@ -10,36 +10,22 @@
     :root { --cocoa: #8B6B4A; --cocoa-dark: #6F5235; --cocoa-soft: #F5EDE2; }
     body { background: var(--surface-2); padding-bottom: 76px; font-size: 14px; }
 
-    /* ---- typography scale ---- */
+    /* Typography scale (consistent) */
     .t-h1    { font-family: var(--font-display); font-weight: 700; font-size: 18px; letter-spacing: -0.2px; }
     .t-sub   { font-size: 12px; opacity: 0.9; }
     .t-name  { font-weight: 700; font-size: 15px; }
     .t-body  { font-size: 13px; color: var(--text-2); }
     .t-meta  { font-size: 12px; color: var(--text-2); }
-    .t-small { font-size: 11px; color: var(--text-3); }
 
-    /* ---- header ---- */
     .findvet-header {
       background: linear-gradient(135deg, var(--cocoa) 0%, var(--cocoa-dark) 100%);
-      color: white; padding: 18px 20px 20px;
+      color: white; padding: 18px 20px 22px;
       position: sticky; top: 0; z-index: 20;
     }
     .findvet-header h1 { margin: 0; }
     .findvet-header .sub { margin-top: 3px; }
 
-    /* ---- top bar (locate only) ---- */
-    .top-actions { background: white; padding: 12px 14px; border-bottom: 1px solid var(--border); }
-    .locate-btn {
-      width: 100%; padding: 11px 14px;
-      border-radius: var(--r);
-      background: var(--cocoa-soft); border: 1px solid var(--cocoa);
-      color: var(--cocoa-dark); font-size: 13px; font-weight: 600;
-      cursor: pointer; font-family: inherit;
-    }
-    .locate-btn.on { background: var(--cocoa); color: white; }
-
-    /* ---- map ---- */
-    .map-wrap { position: relative; height: 200px; overflow: hidden;
+    .map-wrap { position: relative; height: 210px; overflow: hidden;
       background-image:
         linear-gradient(135deg, #E5EFE4 0%, #D8E8D6 100%),
         repeating-linear-gradient(0deg, rgba(0,0,0,.03) 0 1px, transparent 1px 28px),
@@ -62,21 +48,19 @@
       transform: translate(-50%, -50%);
     }
 
-    /* ---- filter chips (ใช้แค่ 2 ตัวหลัก) ---- */
     .filter-bar {
       display: grid; grid-template-columns: 1fr 1fr 1fr;
       gap: 8px;
       padding: 12px 14px; background: white; border-bottom: 1px solid var(--border);
     }
     .fchip {
-      padding: 8px 12px; border-radius: var(--r-full);
+      padding: 8px 10px; border-radius: var(--r-full);
       background: var(--surface-2); border: 1px solid var(--border);
       font-size: 13px; font-weight: 500; color: var(--text-2);
       text-align: center; cursor: pointer; transition: all .15s;
     }
     .fchip.active { background: var(--green-soft); border-color: var(--green); color: #047857; font-weight: 600; }
 
-    /* ---- results head ---- */
     .results-head {
       display: flex; justify-content: space-between; align-items: center;
       padding: 14px 16px 8px;
@@ -84,7 +68,6 @@
     .results-head .count { font-weight: 700; font-size: 14px; }
     .results-head .sort  { color: var(--green); font-size: 13px; font-weight: 500; }
 
-    /* ---- card ---- */
     .vet-card {
       background: white; margin: 0 14px 10px;
       border-radius: var(--r-lg); padding: 14px;
@@ -104,29 +87,28 @@
     .vet-head .name { flex: 1; }
     .vet-fav {
       font-size: 18px; opacity: .3; cursor: pointer; padding: 0 4px;
-      font-family: serif; line-height: 1;
+      line-height: 1; font-family: serif;
     }
     .vet-fav.on { opacity: 1; color: #F59E0B; }
     .vet-addr { margin-bottom: 8px; }
     .vet-meta {
-      display: flex; flex-wrap: wrap; gap: 12px;
-      margin-bottom: 10px;
+      display: flex; flex-wrap: wrap; gap: 10px;
+      margin-bottom: 10px; align-items: center;
     }
-    .vet-meta .dot { color: var(--text-3); }
+    .vet-meta .m { display: inline-flex; align-items: center; gap: 4px; }
+    .vet-meta .m .ico { font-size: 12px; opacity: .85; }
 
-    /* ---- symmetric 2-button row ---- */
     .vet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .vet-btn {
       padding: 10px 12px; border-radius: 10px;
       font-size: 14px; font-weight: 600; text-align: center;
       border: none; cursor: pointer; text-decoration: none;
-      display: inline-flex; align-items: center; justify-content: center;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       font-family: inherit;
     }
-    .vet-btn.call { background: white; color: var(--green); border: 1.5px solid var(--green); }
+    .vet-btn.call { background: white;        color: var(--green); border: 1.5px solid var(--green); }
     .vet-btn.nav  { background: var(--green); color: white; }
 
-    /* ---- bottom nav ---- */
     .btm-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
       background: white; border-top: 1px solid var(--border);
@@ -137,10 +119,7 @@
       display: flex; flex-direction: column; align-items: center; gap: 2px;
       color: var(--text-3); font-size: 11px; padding: 4px; text-decoration: none;
     }
-    .btm-nav a .ic {
-      width: 22px; height: 22px; display: block;
-      stroke: currentColor; stroke-width: 1.8; fill: none;
-    }
+    .btm-nav a .em { font-size: 20px; }
     .btm-nav a.active { color: var(--green); font-weight: 600; }
 
     .warning-box {
@@ -159,22 +138,18 @@
 
 <div class="findvet-header">
   <h1 class="t-h1">ค้นหา รพ.สัตว์ใกล้เคียง</h1>
-  <div class="sub t-sub">ในรัศมี <span id="radius-label">5</span> กม. จากคุณ</div>
-</div>
-
-<div class="top-actions">
-  <button class="locate-btn" id="locate">ใช้ตำแหน่งปัจจุบัน</button>
+  <div class="sub t-sub">ในรัศมี 5 กม. จากคุณ</div>
 </div>
 
 <div class="map-wrap" id="map">
-  <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
-    <path d="M -20,110 Q 100,70 200,100 T 420,90" stroke="#B5CFB5" stroke-width="18" fill="none" opacity=".6"/>
-    <path d="M 50,-20 Q 80,80 120,140 T 180,240" stroke="#B5CFB5" stroke-width="12" fill="none" opacity=".6"/>
-    <path d="M 220,-20 Q 260,60 300,120 T 380,240" stroke="#B5CFB5" stroke-width="10" fill="none" opacity=".5"/>
-    <rect x="30" y="20" width="60" height="40" fill="#CDE0C8" opacity=".5" rx="4"/>
-    <rect x="300" y="40" width="70" height="50" fill="#CDE0C8" opacity=".5" rx="4"/>
-    <rect x="80" y="140" width="80" height="50" fill="#CDE0C8" opacity=".4" rx="4"/>
-    <rect x="220" y="130" width="60" height="60" fill="#CDE0C8" opacity=".5" rx="4"/>
+  <svg viewBox="0 0 400 210" preserveAspectRatio="xMidYMid slice">
+    <path d="M -20,115 Q 100,75 200,105 T 420,95" stroke="#B5CFB5" stroke-width="18" fill="none" opacity=".6"/>
+    <path d="M 50,-20 Q 80,80 120,145 T 180,250" stroke="#B5CFB5" stroke-width="12" fill="none" opacity=".6"/>
+    <path d="M 220,-20 Q 260,60 300,125 T 380,250" stroke="#B5CFB5" stroke-width="10" fill="none" opacity=".5"/>
+    <rect x="30" y="22" width="60" height="42" fill="#CDE0C8" opacity=".5" rx="4"/>
+    <rect x="300" y="42" width="70" height="52" fill="#CDE0C8" opacity=".5" rx="4"/>
+    <rect x="80" y="150" width="80" height="50" fill="#CDE0C8" opacity=".4" rx="4"/>
+    <rect x="220" y="140" width="60" height="60" fill="#CDE0C8" opacity=".5" rx="4"/>
   </svg>
   <div class="map-you" id="you" style="left:50%;top:55%;"></div>
   <div id="map-pins"></div>
@@ -197,22 +172,10 @@
 <div class="warning-box">ข้อมูล รพ. อ้างอิง Google Maps — ก่อนเดินทางควรโทรเช็คเวลาเปิด-ปิดอีกครั้ง</div>
 
 <nav class="btm-nav">
-  <a href="../">
-    <svg class="ic" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
-    Home
-  </a>
-  <a href="../history/">
-    <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-    History
-  </a>
-  <a href="#" class="active">
-    <svg class="ic" viewBox="0 0 24 24"><path d="M5 21V10l7-5 7 5v11"/><path d="M10 21v-6h4v6"/><path d="M12 7v3M10.5 8.5h3"/></svg>
-    Hospitals
-  </a>
-  <a href="../profile/">
-    <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
-    Profile
-  </a>
+  <a href="../"><span class="em">🏠</span>หน้าหลัก</a>
+  <a href="../history/"><span class="em">🕒</span>ประวัติ</a>
+  <a href="#" class="active"><span class="em">🏥</span>โรงพยาบาล</a>
+  <a href="../profile/"><span class="em">🐾</span>โปรไฟล์</a>
 </nav>
 
 <script src="../shared/api.js"></script>
@@ -232,6 +195,15 @@
     const dLat = (lat2 - lat1) * rad, dLng = (lng2 - lng1) * rad;
     const a = Math.sin(dLat/2)**2 + Math.cos(lat1*rad)*Math.cos(lat2*rad)*Math.sin(dLng/2)**2;
     return 2 * R * Math.asin(Math.sqrt(a));
+  }
+
+  // Auto-locate silently on load (no visible button)
+  function autoLocate() {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      pos => { userPos = { lat: pos.coords.latitude, lng: pos.coords.longitude }; applyFilter(); },
+      () => {}
+    );
   }
 
   function recompute() {
@@ -257,7 +229,7 @@
     const r = $("#results");
     const pins = $("#map-pins");
     if (list.length === 0) {
-      r.innerHTML = `<div class="empty"><h3>ไม่พบ รพ.</h3><p>ลองเปลี่ยนตัวกรอง หรือขยายรัศมีการค้นหา</p></div>`;
+      r.innerHTML = `<div class="empty"><h3>ยังไม่มี รพ. ตรงเงื่อนไข</h3><p>ลองเปลี่ยนตัวกรอง หรือขยายรัศมี</p></div>`;
       pins.innerHTML = "";
       return;
     }
@@ -289,11 +261,9 @@
             </div>
             <div class="vet-addr t-body">${v.address || ''}</div>
             <div class="vet-meta t-meta">
-              <span>${dist}</span>
-              <span class="dot">·</span>
-              <span>${hours}</span>
-              <span class="dot">·</span>
-              <span>${rating}</span>
+              <span class="m"><span class="ico">📍</span>${dist}</span>
+              <span class="m"><span class="ico">🕒</span>${hours}</span>
+              <span class="m"><span class="ico">⭐</span>${rating}</span>
             </div>
             <div class="vet-actions">
               <a class="vet-btn call" href="tel:${phone}" onclick="event.stopPropagation();">โทร</a>
@@ -311,20 +281,6 @@
     if (activeFilter === "fav")  list = list.filter(v => favs.has(v.id));
     render(list);
   }
-
-  $("#locate").onclick = () => {
-    if (!navigator.geolocation) { alert("อุปกรณ์นี้ไม่รองรับตำแหน่ง"); return; }
-    $("#locate").textContent = "กำลังหาตำแหน่ง…";
-    navigator.geolocation.getCurrentPosition(
-      pos => {
-        userPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        $("#locate").classList.add("on");
-        $("#locate").textContent = "ใช้ตำแหน่งปัจจุบันอยู่";
-        applyFilter();
-      },
-      err => { $("#locate").textContent = "ใช้ตำแหน่งปัจจุบัน"; alert("ไม่สามารถระบุตำแหน่งได้"); }
-    );
-  };
 
   $$(".fchip").forEach(c => c.onclick = () => {
     $$(".fchip").forEach(x => x.classList.remove("active"));
@@ -349,6 +305,7 @@
     $("#loading").innerHTML = "";
   }
   applyFilter();
+  autoLocate();
 })();
 </script>
 </body>
