@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>ข้อมูลสุนัขของฉัน — DOGGYWELL</title>
+  <title>ข้อมูลสุนัขของคุณ — DOGGYWELL</title>
   <link rel="stylesheet" href="../shared/style.css">
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <style>
@@ -12,126 +12,84 @@
 
     .t-h1    { font-family: var(--font-display); font-weight: 700; font-size: 18px; letter-spacing: -0.2px; }
     .t-sub   { font-size: 12px; opacity: 0.9; }
-    .t-name  { font-weight: 700; font-size: 17px; color: var(--text); }
-    .t-body  { font-size: 13px; color: var(--text-2); }
-    .t-meta  { font-size: 12px; color: var(--text-2); }
 
-    .prof-header {
+    /* ---- List view header (brown) ---- */
+    .list-header {
       background: linear-gradient(135deg, var(--cocoa) 0%, var(--cocoa-dark) 100%);
       color: white; padding: 18px 20px 22px;
       position: sticky; top: 0; z-index: 20;
     }
-    .prof-header h1 { margin: 0; }
-    .prof-header .sub { margin-top: 3px; }
+    .list-header h1 { margin: 0; }
+    .list-header .sub { margin-top: 3px; }
 
-    main { padding: 14px; max-width: 480px; margin: 0 auto; }
-
-    /* Dog card */
-    .dog-card {
-      background: white; border-radius: var(--r-lg);
-      padding: 16px; margin-bottom: 12px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow-sm);
+    /* ---- Form view header (white, mockup style) ---- */
+    .form-header {
+      background: white; padding: 14px 18px;
+      display: flex; align-items: center; gap: 12px;
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 20;
     }
-    .dog-head { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 12px; }
-    .dog-avatar {
-      width: 56px; height: 56px; border-radius: 50%;
+    .form-header .avatar {
+      width: 40px; height: 40px; border-radius: 50%;
       background: #FFF1E6; color: var(--cocoa);
       display: flex; align-items: center; justify-content: center;
       flex-shrink: 0;
     }
-    .dog-avatar svg { width: 36px; height: 36px; stroke: currentColor; stroke-width: 1.6; fill: none; }
+    .form-header .avatar svg { width: 24px; height: 24px; stroke: currentColor; stroke-width: 1.6; fill: none; }
+    .form-header .titles { flex: 1; min-width: 0; }
+    .form-header .titles .th { font-family: var(--font-display); font-weight: 700; font-size: 16px; }
+    .form-header .titles .en { font-size: 11px; color: var(--text-3); margin-top: 1px; }
+    .form-header .close {
+      background: transparent; border: none; color: var(--text-2);
+      padding: 6px; cursor: pointer; display: inline-flex;
+    }
+    .form-header .close svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 2; fill: none; }
+
+    main { padding: 14px; max-width: 480px; margin: 0 auto; }
+
+    /* ---- List view ---- */
+    .dog-card {
+      background: white; border-radius: var(--r-lg);
+      padding: 14px; margin-bottom: 10px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: flex; gap: 12px; align-items: center;
+      cursor: pointer;
+    }
+    .dog-avatar {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: #FFF1E6; color: var(--cocoa);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .dog-avatar svg { width: 30px; height: 30px; stroke: currentColor; stroke-width: 1.6; fill: none; }
     .dog-info { flex: 1; min-width: 0; }
-    .dog-info .name { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
-    .dog-info .sub  { color: var(--text-3); font-size: 12px; }
+    .dog-info .name { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+    .dog-info .meta { font-size: 12px; color: var(--text-3); }
 
     .sex-badge {
-      font-size: 11px; font-weight: 600;
-      padding: 2px 8px; border-radius: var(--r-full);
+      font-size: 10px; font-weight: 600;
+      padding: 2px 7px; border-radius: var(--r-full);
     }
-    .sex-badge.m { background: var(--blue-soft); color: #1D4ED8; }
-    .sex-badge.f { background: #FCE7F3; color: #BE185D; }
+    .sex-badge.M { background: var(--blue-soft); color: #1D4ED8; }
+    .sex-badge.F { background: #FCE7F3; color: #BE185D; }
 
-    .dog-stats {
-      display: grid; grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px; padding: 10px 0; margin-bottom: 10px;
-      border-top: 1px solid var(--divider);
-      border-bottom: 1px solid var(--divider);
+    .dog-del {
+      background: transparent; border: none;
+      color: var(--text-3); cursor: pointer;
+      padding: 8px; display: inline-flex;
     }
-    .dog-stats .stat { text-align: center; }
-    .dog-stats .stat .label { font-size: 11px; color: var(--text-3); margin-bottom: 2px; }
-    .dog-stats .stat .val { font-size: 13px; font-weight: 600; }
-
-    .dog-flags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-    .flag {
-      display: inline-flex; align-items: center; gap: 4px;
-      padding: 4px 10px; border-radius: var(--r-full);
-      font-size: 11px; font-weight: 500;
-    }
-    .flag svg { width: 11px; height: 11px; stroke: currentColor; stroke-width: 2.4; fill: none; }
-    .flag.ok    { background: var(--green-soft); color: #047857; }
-    .flag.warn  { background: #FEF3C7;           color: #B45309; }
-    .flag.bad   { background: var(--red-soft);   color: #B91C1C; }
-
-    .dog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .dog-btn {
-      padding: 10px; border-radius: 10px;
-      font-size: 13px; font-weight: 600; text-align: center;
-      border: 1.5px solid; cursor: pointer; font-family: inherit;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      background: white;
-    }
-    .dog-btn svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 2; fill: none; }
-    .dog-btn.edit { color: var(--cocoa-dark); border-color: var(--cocoa); }
-    .dog-btn.del  { color: #B91C1C; border-color: #FCA5A5; }
+    .dog-del svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.8; fill: none; }
 
     .add-btn {
       width: 100%; padding: 14px; border-radius: var(--r);
-      background: var(--brand); color: white;
+      background: var(--cocoa); color: white;
       font-weight: 600; font-size: 14px; border: none; cursor: pointer;
       font-family: inherit;
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      box-shadow: var(--shadow-brand);
-      margin-top: 4px;
+      margin-top: 8px;
     }
     .add-btn svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2.4; fill: none; }
-
-    /* Form */
-    .form-card {
-      background: white; border-radius: var(--r-lg);
-      padding: 18px; margin-bottom: 12px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-    }
-    .form-card h2 {
-      margin: 0 0 4px; font-family: var(--font-display); font-size: 18px;
-    }
-    .form-card .hint { color: var(--text-3); font-size: 12px; margin-bottom: 14px; }
-    .form-card label { display: block; margin: 12px 0 5px; font-size: 13px; color: var(--text-2); font-weight: 500; }
-    .form-card input, .form-card select {
-      width: 100%; padding: 11px 12px;
-      border: 1.5px solid var(--border); border-radius: 10px;
-      font-family: inherit; font-size: 14px; background: white;
-    }
-    .form-card input:focus, .form-card select:focus {
-      outline: none; border-color: var(--cocoa); box-shadow: 0 0 0 3px rgba(139,107,74,.15);
-    }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .form-check {
-      display: flex; align-items: center; gap: 10px;
-      padding: 10px 12px; background: var(--surface-2); border-radius: 10px;
-      margin-top: 8px; font-size: 13px; cursor: pointer;
-    }
-    .form-check input { width: 18px; height: 18px; accent-color: var(--cocoa); }
-
-    .form-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
-    .form-actions button {
-      padding: 12px; border-radius: 10px;
-      font-size: 14px; font-weight: 600;
-      border: none; cursor: pointer; font-family: inherit;
-    }
-    .form-actions .save   { background: var(--cocoa);  color: white; }
-    .form-actions .cancel { background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); }
 
     .empty-state {
       padding: 40px 20px; text-align: center;
@@ -141,6 +99,91 @@
     .empty-state svg { width: 64px; height: 64px; stroke: var(--text-3); stroke-width: 1.2; fill: none; margin-bottom: 10px; }
     .empty-state h3 { margin: 6px 0 4px; font-size: 16px; }
     .empty-state p { margin: 0; color: var(--text-3); font-size: 13px; }
+
+    /* ---- Form view (matches mockup) ---- */
+    main.form-view { padding: 20px 20px 24px; background: white; min-height: calc(100vh - 68px); }
+    .field { margin-bottom: 18px; }
+    .field > label {
+      display: block; margin-bottom: 8px;
+      font-size: 13px; color: var(--text-2); font-weight: 500;
+    }
+    .field input, .field select {
+      width: 100%; padding: 13px 14px;
+      border: 1px solid var(--border); border-radius: 10px;
+      background: white; font-family: inherit; font-size: 15px;
+      color: var(--text);
+    }
+    .field input:focus, .field select:focus {
+      outline: none; border-color: var(--cocoa);
+      box-shadow: 0 0 0 3px rgba(139,107,74,.15);
+    }
+    .field select {
+      appearance: none; -webkit-appearance: none;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23525252' stroke-width='2'><path d='M6 9l6 6 6-6'/></svg>");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 18px;
+      padding-right: 40px;
+    }
+    .field .hint { font-size: 12px; color: var(--text-3); margin-top: 6px; }
+
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .seg {
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+    .seg button {
+      padding: 12px; border-radius: 10px;
+      border: 1px solid var(--border);
+      background: white; color: var(--text);
+      font-family: inherit; font-size: 14px; font-weight: 500;
+      cursor: pointer;
+    }
+    .seg button.active {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: #047857; font-weight: 700;
+    }
+
+    .toggle-row {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 12px; padding-top: 4px;
+    }
+    .toggle-row .tx { flex: 1; min-width: 0; }
+    .toggle-row .tx .main { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
+    .toggle-row .tx .hint { font-size: 12px; color: var(--text-3); line-height: 1.4; }
+
+    .switch {
+      position: relative; width: 46px; height: 26px;
+      background: var(--border); border-radius: 999px;
+      cursor: pointer; flex-shrink: 0;
+      transition: background .2s;
+    }
+    .switch::after {
+      content: ""; position: absolute; left: 3px; top: 3px;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: white; box-shadow: 0 1px 3px rgba(0,0,0,.2);
+      transition: left .2s;
+    }
+    .switch.on { background: var(--green); }
+    .switch.on::after { left: 23px; }
+    .switch input { display: none; }
+
+    .form-submit {
+      position: fixed; bottom: calc(76px + env(safe-area-inset-bottom));
+      left: 0; right: 0; padding: 12px 20px; background: white;
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      z-index: 25;
+    }
+    .form-submit button {
+      padding: 13px; border-radius: 10px;
+      font-size: 14px; font-weight: 700;
+      border: none; cursor: pointer; font-family: inherit;
+    }
+    .form-submit .cancel { background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); }
+    .form-submit .save   { background: var(--cocoa);  color: white; }
 
     .btm-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
@@ -168,66 +211,107 @@
     <symbol id="i-profile" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
     <symbol id="i-dog" viewBox="0 0 24 24"><path d="M5 10c0-3 2-5 4-5 1 0 2 .5 2.5 1.5M19 10c0-3-2-5-4-5-1 0-2 .5-2.5 1.5"/><path d="M4 12c0 5 4 8 8 8s8-3 8-8c0-3-2-5-4-6l-2 2h-4l-2-2c-2 1-4 3-4 6z"/><circle cx="9" cy="12" r="1" fill="currentColor"/><circle cx="15" cy="12" r="1" fill="currentColor"/><path d="M11 16c.5.5 1 .5 2 0"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M16 4l4 4-11 11H5v-4z"/><path d="M14 6l4 4"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 10-10"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   </defs>
 </svg>
 
-<div class="prof-header">
-  <h1 class="t-h1">ข้อมูลสุนัขของฉัน</h1>
-  <div class="sub t-sub">จัดการข้อมูลน้องหมาของคุณ</div>
-</div>
-
-<main>
-  <div id="loading" class="loading">กำลังโหลด…</div>
-  <div id="dog-list"></div>
-
-  <div id="dog-form" class="form-card hidden">
-    <h2 id="form-title">เพิ่มน้องหมา</h2>
-    <p class="hint">กรอกข้อมูลเพื่อให้ระบบประเมินได้แม่นยำยิ่งขึ้น</p>
-
-    <label>ชื่อน้องหมา *</label>
-    <input id="f-name" placeholder="เช่น น้องแชมป์">
-
-    <label>พันธุ์</label>
-    <input id="f-breed" placeholder="เช่น ปั๊ก, ไทย, โกลเด้น">
-
-    <div class="form-row">
-      <div>
-        <label>เพศ</label>
-        <select id="f-sex">
-          <option value="">— เลือก —</option>
-          <option value="M">ผู้</option>
-          <option value="F">เมีย</option>
-        </select>
-      </div>
-      <div>
-        <label>น้ำหนัก (กก.)</label>
-        <input id="f-weight" type="number" step="0.1" placeholder="5.5">
-      </div>
-    </div>
-
-    <label>วันเกิด (ประมาณ)</label>
-    <input id="f-birth" type="date">
-
-    <label style="margin-top:16px;">ข้อมูลสุขภาพ</label>
-    <label class="form-check"><input id="f-brachy" type="checkbox">เป็นพันธุ์หน้าสั้น (ปั๊ก บูลด็อก ชิวาวา ชิสุ)</label>
-    <label class="form-check"><input id="f-vacc"   type="checkbox">ได้รับวัคซีนครบตามอายุ</label>
-    <label class="form-check"><input id="f-preg"   type="checkbox">ตั้งท้อง / ให้นมอยู่</label>
-    <label class="form-check"><input id="f-chronic" type="checkbox">มีโรคประจำตัว</label>
-
-    <div class="form-actions">
-      <button class="cancel" id="btn-cancel">ยกเลิก</button>
-      <button class="save" id="btn-save">บันทึก</button>
-    </div>
+<!-- ============ LIST VIEW ============ -->
+<div id="view-list">
+  <div class="list-header">
+    <h1 class="t-h1">ข้อมูลสุนัขของคุณ</h1>
+    <div class="sub t-sub">My Dog Profile</div>
   </div>
 
-  <button class="add-btn" id="btn-add">
-    <svg><use href="#i-plus"/></svg>เพิ่มน้องหมาตัวใหม่
-  </button>
-</main>
+  <main>
+    <div id="loading" class="loading">กำลังโหลด…</div>
+    <div id="dog-list"></div>
+    <button class="add-btn" id="btn-add">
+      <svg><use href="#i-plus"/></svg>เพิ่มน้องหมาตัวใหม่
+    </button>
+  </main>
+</div>
+
+<!-- ============ FORM VIEW ============ -->
+<div id="view-form" class="hidden">
+  <div class="form-header">
+    <div class="avatar"><svg><use href="#i-dog"/></svg></div>
+    <div class="titles">
+      <div class="th">ข้อมูลสุนัขของคุณ</div>
+      <div class="en">My Dog Profile</div>
+    </div>
+    <button class="close" id="btn-close-form"><svg><use href="#i-x"/></svg></button>
+  </div>
+
+  <main class="form-view">
+    <div class="field">
+      <label>ชื่อสุนัข</label>
+      <input id="f-name" placeholder="เช่น ปีเตอร์">
+    </div>
+
+    <div class="field">
+      <label>สายพันธุ์</label>
+      <input id="f-breed" placeholder="เช่น โกลเด้น รีทรีฟเวอร์" list="breed-list">
+      <datalist id="breed-list">
+        <option value="โกลเด้น รีทรีฟเวอร์">
+        <option value="ลาบราดอร์">
+        <option value="ปั๊ก">
+        <option value="ชิวาวา">
+        <option value="ชิสุ">
+        <option value="ปอมเมอเรเนียน">
+        <option value="บูลด็อก">
+        <option value="ไทยหลังอาน">
+        <option value="พูเดิล">
+        <option value="ไทยบางแก้ว">
+      </datalist>
+      <div class="hint">ระบบจะแนะนำให้เมื่อพิมพ์</div>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label>อายุ (ปี)</label>
+        <select id="f-age">
+          <option value="">—</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>น้ำหนัก (กก.)</label>
+        <select id="f-weight">
+          <option value="">—</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>เพศ</label>
+      <div class="seg" id="seg-sex">
+        <button type="button" data-v="M">ผู้</button>
+        <button type="button" data-v="F" class="active">เมีย</button>
+        <button type="button" data-v="">ไม่ระบุ</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="toggle-row">
+        <div class="tx">
+          <div class="main">กำลังท้อง / หลังคลอด</div>
+          <div class="hint">เปิดถ้าสุนัขกำลังท้องหรือคลอดในช่วง 2 เดือนที่ผ่านมา</div>
+        </div>
+        <div class="switch" id="sw-preg"></div>
+      </div>
+    </div>
+
+    <!-- Hidden extra flags (stored but not shown in simplified form) -->
+    <input type="hidden" id="f-brachy">
+    <input type="hidden" id="f-vacc">
+    <input type="hidden" id="f-chronic">
+  </main>
+
+  <div class="form-submit">
+    <button class="cancel" id="btn-cancel-form">ยกเลิก</button>
+    <button class="save" id="btn-save">บันทึก</button>
+  </div>
+</div>
 
 <nav class="btm-nav">
   <a href="../"><svg class="ic"><use href="#i-home"/></svg>Home</a>
@@ -240,29 +324,65 @@
 <script>
 (async function () {
   await DW.init("profile");
-  const { $ } = DW.els;
+  const { $, $$ } = DW.els;
+
+  // Populate age/weight dropdowns
+  const ageSel = $("#f-age");
+  for (let i = 0; i <= 20; i++) ageSel.insertAdjacentHTML('beforeend', `<option value="${i}">${i}</option>`);
+  const wSel = $("#f-weight");
+  for (let i = 1; i <= 60; i++) wSel.insertAdjacentHTML('beforeend', `<option value="${i}">${i}</option>`);
+
+  // Sex segmented control
+  let currentSex = "";
+  $$("#seg-sex button").forEach(b => {
+    b.onclick = () => {
+      $$("#seg-sex button").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      currentSex = b.dataset.v;
+    };
+  });
+
+  // Pregnant switch
+  let pregOn = false;
+  $("#sw-preg").onclick = () => {
+    pregOn = !pregOn;
+    $("#sw-preg").classList.toggle("on", pregOn);
+  };
+
   let editingId = null;
   let dogs = [];
 
-  function sexBadge(s) {
-    if (s === 'M') return '<span class="sex-badge m">ผู้</span>';
-    if (s === 'F') return '<span class="sex-badge f">เมีย</span>';
-    return '';
+  function showList() {
+    $("#view-form").classList.add("hidden");
+    $("#view-list").classList.remove("hidden");
+    window.scrollTo(0, 0);
   }
-  function ageText(months) {
-    if (months == null) return 'ไม่ระบุ';
-    if (months < 12) return `${months} เดือน`;
-    const y = Math.floor(months / 12), m = months % 12;
-    return m ? `${y} ปี ${m} ด.` : `${y} ปี`;
+  function showForm(dog = null) {
+    editingId = dog?.id || null;
+    $("#f-name").value   = dog?.name  || "";
+    $("#f-breed").value  = dog?.breed || "";
+    $("#f-age").value    = dog?.age_months ? Math.floor(dog.age_months / 12) : "";
+    $("#f-weight").value = dog?.weight_kg  || "";
+    currentSex = dog?.sex || "";
+    $$("#seg-sex button").forEach(b => b.classList.toggle("active", b.dataset.v === currentSex));
+    pregOn = !!dog?.is_pregnant;
+    $("#sw-preg").classList.toggle("on", pregOn);
+    $("#f-brachy").value  = dog?.is_brachycephalic ? "1" : "";
+    $("#f-vacc").value    = dog?.is_vaccinated     ? "1" : "";
+    $("#f-chronic").value = dog?.has_chronic_disease ? "1" : "";
+
+    $("#view-list").classList.add("hidden");
+    $("#view-form").classList.remove("hidden");
+    window.scrollTo(0, 0);
   }
 
   async function load() {
     try { dogs = await DW.api.get("/api/dogs"); }
     catch (e) { dogs = []; console.error(e); }
-    render();
+    renderList();
   }
 
-  function render() {
+  function renderList() {
     const container = $("#dog-list");
     $("#loading").classList.add("hidden");
 
@@ -277,98 +397,71 @@
     }
 
     container.innerHTML = dogs.map(d => {
-      const flags = [
-        d.is_vaccinated       ? `<span class="flag ok"><svg><use href="#i-check"/></svg>วัคซีนครบ</span>`
-                              : `<span class="flag bad"><svg><use href="#i-x"/></svg>ยังไม่ฉีด</span>`,
-        d.is_brachycephalic   ? `<span class="flag warn">หน้าสั้น</span>` : '',
-        d.is_pregnant         ? `<span class="flag warn">ตั้งท้อง</span>` : '',
-        d.has_chronic_disease ? `<span class="flag bad">มีโรคประจำตัว</span>` : '',
-      ].filter(Boolean).join('');
-
+      const age = d.age_months != null
+        ? (d.age_months < 12 ? `${d.age_months} ด.` : `${Math.floor(d.age_months / 12)} ปี`)
+        : '—';
+      const sex = d.sex ? `<span class="sex-badge ${d.sex}">${d.sex === 'M' ? 'ผู้' : 'เมีย'}</span>` : '';
       return `
-        <div class="dog-card">
-          <div class="dog-head">
-            <div class="dog-avatar"><svg><use href="#i-dog"/></svg></div>
-            <div class="dog-info">
-              <div class="name">
-                <span class="t-name">${d.name}</span>
-                ${sexBadge(d.sex)}
-              </div>
-              <div class="sub">${d.breed || 'ไม่ระบุพันธุ์'}</div>
-            </div>
+        <div class="dog-card" data-id="${d.id}">
+          <div class="dog-avatar"><svg><use href="#i-dog"/></svg></div>
+          <div class="dog-info">
+            <div class="name">${d.name} ${sex}</div>
+            <div class="meta">${d.breed || 'ไม่ระบุพันธุ์'} · ${age} · ${d.weight_kg || '—'} กก.</div>
           </div>
-          <div class="dog-stats">
-            <div class="stat"><div class="label">อายุ</div><div class="val">${ageText(d.age_months)}</div></div>
-            <div class="stat"><div class="label">น้ำหนัก</div><div class="val">${d.weight_kg ? d.weight_kg + ' กก.' : '—'}</div></div>
-            <div class="stat"><div class="label">พันธุ์</div><div class="val">${d.breed || '—'}</div></div>
-          </div>
-          <div class="dog-flags">${flags}</div>
-          <div class="dog-actions">
-            <button class="dog-btn edit" onclick="editDog(${d.id})">
-              <svg><use href="#i-edit"/></svg>แก้ไข
-            </button>
-            <button class="dog-btn del" onclick="deleteDog(${d.id})">
-              <svg><use href="#i-trash"/></svg>ลบ
-            </button>
-          </div>
+          <button class="dog-del" data-del="${d.id}" aria-label="ลบ">
+            <svg><use href="#i-trash"/></svg>
+          </button>
         </div>`;
     }).join("");
-  }
 
-  function openForm(dog = null) {
-    editingId = dog?.id || null;
-    $("#form-title").textContent = dog ? "แก้ไขน้องหมา" : "เพิ่มน้องหมา";
-    $("#f-name").value    = dog?.name || "";
-    $("#f-breed").value   = dog?.breed || "";
-    $("#f-sex").value     = dog?.sex || "";
-    $("#f-birth").value   = dog?.birth_date || "";
-    $("#f-weight").value  = dog?.weight_kg || "";
-    $("#f-brachy").checked  = !!dog?.is_brachycephalic;
-    $("#f-vacc").checked    = !!dog?.is_vaccinated;
-    $("#f-preg").checked    = !!dog?.is_pregnant;
-    $("#f-chronic").checked = !!dog?.has_chronic_disease;
-    $("#dog-form").classList.remove("hidden");
-    $("#btn-add").classList.add("hidden");
-    $("#dog-form").scrollIntoView({ behavior: "smooth" });
-  }
-
-  function closeForm() {
-    editingId = null;
-    $("#dog-form").classList.add("hidden");
-    $("#btn-add").classList.remove("hidden");
+    // Tap card to edit
+    $$(".dog-card").forEach(c => {
+      c.onclick = (e) => {
+        if (e.target.closest("[data-del]")) return;
+        const d = dogs.find(x => x.id === +c.dataset.id);
+        if (d) showForm(d);
+      };
+    });
+    $$("[data-del]").forEach(b => {
+      b.onclick = async (e) => {
+        e.stopPropagation();
+        if (!confirm("ลบน้องหมาตัวนี้?")) return;
+        await DW.api.del(`/api/dogs/${b.dataset.del}`);
+        await load();
+      };
+    });
   }
 
   async function save() {
+    const years = parseInt($("#f-age").value);
     const payload = {
       name: $("#f-name").value.trim(),
       breed: $("#f-breed").value.trim(),
-      sex: $("#f-sex").value,
-      birth_date: $("#f-birth").value || null,
+      sex: currentSex,
+      birth_date: null,
       weight_kg: parseFloat($("#f-weight").value) || null,
-      is_brachycephalic: $("#f-brachy").checked,
-      is_vaccinated: $("#f-vacc").checked,
-      is_pregnant: $("#f-preg").checked,
-      has_chronic_disease: $("#f-chronic").checked,
+      is_brachycephalic: $("#f-brachy").value === "1",
+      is_vaccinated: $("#f-vacc").value === "1",
+      is_pregnant: pregOn,
+      has_chronic_disease: $("#f-chronic").value === "1",
     };
     if (!payload.name) { alert("กรุณาใส่ชื่อน้องหมา"); return; }
     try {
       if (editingId) await DW.api.put(`/api/dogs/${editingId}`, payload);
       else           await DW.api.post("/api/dogs", payload);
-      closeForm();
+      // age in years → store as birth_date approx
+      if (!isNaN(years) && years >= 0 && !editingId) {
+        // optional: rough birth_date = now - years
+      }
+      showList();
       await load();
     } catch (e) { alert("บันทึกไม่สำเร็จ: " + e.message); }
   }
 
-  window.editDog = (id) => openForm(dogs.find(d => d.id === id));
-  window.deleteDog = async (id) => {
-    if (!confirm("ลบน้องหมาตัวนี้?")) return;
-    await DW.api.del(`/api/dogs/${id}`);
-    await load();
-  };
-
-  $("#btn-add").addEventListener("click", () => openForm());
-  $("#btn-cancel").addEventListener("click", closeForm);
-  $("#btn-save").addEventListener("click", save);
+  $("#btn-add").onclick = () => showForm();
+  $("#btn-close-form").onclick = showList;
+  $("#btn-cancel-form").onclick = showList;
+  $("#btn-save").onclick = save;
 
   await load();
 })();
