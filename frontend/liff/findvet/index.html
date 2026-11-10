@@ -2,23 +2,33 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>หาคลินิกสัตว์ — DOGGYWELL</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>หาคลินิก — DOGGYWELL</title>
   <link rel="stylesheet" href="../shared/style.css">
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 </head>
 <body>
+
 <header class="app-header">
-  <span class="emoji">🏥</span>
-  <h1>หาคลินิกสัตว์ใกล้ฉัน</h1>
+  <div class="wrap">
+    <span class="emoji">🏥</span>
+    <div>
+      <h1>หาคลินิกใกล้ฉัน</h1>
+      <div class="sub">คลินิกสัตว์ 24 ชม. และปกติ</div>
+    </div>
+  </div>
 </header>
-<main>
-  <div class="card">
-    <label>
-      <input type="checkbox" id="emergency-only"> เฉพาะ 24 ชม./ฉุกเฉิน
+
+<main class="pull-up">
+  <div class="card elevated">
+    <label class="check" style="margin:0;">
+      <input type="checkbox" id="emergency-only">
+      <span>🚨 เฉพาะ 24 ชม. / รับเคสฉุกเฉิน</span>
     </label>
+    <div style="height:10px;"></div>
     <button class="btn" id="btn-locate">📍 ใช้ตำแหน่งปัจจุบัน</button>
   </div>
+
   <div id="loading" class="loading hidden">กำลังค้นหา...</div>
   <div id="results"></div>
 </main>
@@ -27,7 +37,7 @@
 <script>
 (async function () {
   await DW.init("findvet");
-  const { $, html } = DW.els;
+  const { $ } = DW.els;
   let userLat = null, userLng = null;
 
   async function search() {
@@ -39,18 +49,37 @@
     $("#loading").classList.add("hidden");
     const r = $("#results");
     if (vets.length === 0) {
-      r.innerHTML = `<div class="empty"><div class="emoji">😿</div><p>ยังไม่มีข้อมูลคลินิกในระบบ</p></div>`;
+      r.innerHTML = `
+        <div class="card elevated">
+          <div class="empty">
+            <div class="emoji">😿</div>
+            <h3>ไม่พบคลินิกใกล้ฉัน</h3>
+            <p>ลองปรับการค้นหาใหม่</p>
+          </div>
+        </div>`;
       return;
     }
     r.innerHTML = vets.map(v => `
       <div class="card">
-        <h3>${v.name} ${v.is_24h ? '<span class="chip red">24 ชม.</span>' : ''}
-          ${v.accepts_emergency ? '<span class="chip orange">รับเคสฉุกเฉิน</span>' : ''}</h3>
-        <p class="muted">${v.address || ''} ${v.district ? '· ' + v.district : ''} ${v.province ? '· ' + v.province : ''}</p>
-        <div class="row" style="margin-top:10px;">
-          ${v.phone ? `<a class="btn secondary" href="tel:${v.phone}">📞 ${v.phone}</a>` : ''}
-          ${(v.latitude && v.longitude) ? `<a class="btn secondary" target="_blank"
-             href="https://www.google.com/maps/dir/?api=1&destination=${v.latitude},${v.longitude}">🗺️ นำทาง</a>` : ''}
+        <div style="display:flex;align-items:flex-start;gap:12px;">
+          <div style="font-size:32px;">🏥</div>
+          <div style="flex:1;min-width:0;">
+            <h3 style="margin:0;">${v.name}</h3>
+            <div class="muted" style="margin-top:3px;">
+              📍 ${v.address || ''} ${v.district ? '· ' + v.district : ''} ${v.province ? '· ' + v.province : ''}
+            </div>
+            <div style="margin-top:8px;">
+              ${v.is_24h            ? '<span class="chip red">⏰ 24 ชม.</span>' : ''}
+              ${v.accepts_emergency ? '<span class="chip orange">🚨 รับเคสฉุกเฉิน</span>' : ''}
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:12px;" class="row">
+          ${v.phone ? `<a class="btn secondary small" href="tel:${v.phone}">📞 ${v.phone}</a>` : ''}
+          ${(v.latitude && v.longitude)
+            ? `<a class="btn small" target="_blank"
+                 href="https://www.google.com/maps/dir/?api=1&destination=${v.latitude},${v.longitude}">🗺 นำทาง</a>`
+            : ''}
         </div>
       </div>`).join("");
   }

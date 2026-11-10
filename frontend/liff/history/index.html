@@ -2,17 +2,24 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>ประวัติการประเมิน — DOGGYWELL</title>
   <link rel="stylesheet" href="../shared/style.css">
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 </head>
 <body>
+
 <header class="app-header">
-  <span class="emoji">📋</span>
-  <h1>ประวัติการประเมิน</h1>
+  <div class="wrap">
+    <span class="emoji">📋</span>
+    <div>
+      <h1>ประวัติการประเมิน</h1>
+      <div class="sub">ดูผลที่เคยประเมินไว้ทั้งหมด</div>
+    </div>
+  </div>
 </header>
-<main>
+
+<main class="pull-up">
   <div id="loading" class="loading">กำลังโหลด...</div>
   <div id="list"></div>
 </main>
@@ -26,28 +33,44 @@
   const container = DW.els.$("#list");
 
   if (list.length === 0) {
-    container.innerHTML = `<div class="card empty"><div class="emoji">📭</div>
-      <p>ยังไม่มีประวัติการประเมิน</p>
-      <a class="btn" href="../assessment/">เริ่มประเมิน</a></div>`;
+    container.innerHTML = `
+      <div class="card elevated">
+        <div class="empty">
+          <div class="emoji">📭</div>
+          <h3>ยังไม่มีประวัติ</h3>
+          <p>เริ่มประเมินอาการแรกของคุณเลย</p>
+        </div>
+        <a class="btn" href="../assessment/">🩺 ประเมินอาการ</a>
+      </div>`;
     return;
   }
 
   const dogs = await DW.api.get("/api/dogs");
   const dogMap = Object.fromEntries(dogs.map(d => [d.id, d.name]));
+  const TRIAGE_ICON = { RED: "🚨", ORANGE: "⚠️", YELLOW: "💡", GREEN: "✅" };
 
   container.innerHTML = list.map(a => {
     const m = DW.triage.meta(a.triage_level);
-    return `<div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <div>
-          <h3>${m.emoji} ${m.label} · ${a.suspected_disease || '-'}</h3>
-          <div class="muted">${dogMap[a.dog_id] || 'ไม่ระบุ'} · ${DW.fmtDate(a.created_at)}</div>
+    const icon = TRIAGE_ICON[m.cls] || "";
+    return `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:700;font-size:16px;">
+              <span class="chip ${m.cls.toLowerCase()}">${icon} ${m.label}</span>
+            </div>
+            <div style="margin-top:6px;font-weight:600;">${a.suspected_disease || '—'}</div>
+            <div class="muted" style="margin-top:2px;">
+              🐕 ${dogMap[a.dog_id] || 'ไม่ระบุ'} · ${DW.fmtDate(a.created_at)}
+            </div>
+          </div>
         </div>
-        <span class="chip ${m.cls.toLowerCase()}">${a.matched_rule_code || '-'}</span>
-      </div>
-      <p class="muted" style="margin-top:10px;">${(a.extracted_symptoms || []).map(s=>`<span class="chip">${s}</span>`).join(' ')}</p>
-      <p style="margin-top:8px;font-size:13px;">${a.recommendation || ''}</p>
-    </div>`;
+        <div style="margin:10px 0;">
+          ${(a.extracted_symptoms || []).map(s => `<span class="chip">${s}</span>`).join(' ')}
+        </div>
+        <p style="margin:0;font-size:13px;color:var(--text-2);">${a.recommendation || ''}</p>
+        <p class="muted" style="margin:10px 0 0;font-size:11px;">rule: ${a.matched_rule_code || '—'}</p>
+      </div>`;
   }).join("");
 })();
 </script>

@@ -2,78 +2,115 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>คลังความรู้ — DOGGYWELL</title>
   <link rel="stylesheet" href="../shared/style.css">
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 </head>
 <body>
+
 <header class="app-header">
-  <span class="emoji">📚</span>
-  <h1>คลังความรู้โรคสุนัข</h1>
+  <div class="wrap">
+    <span class="emoji">📚</span>
+    <div>
+      <h1>คลังความรู้</h1>
+      <div class="sub">บทความสุขภาพสุนัขที่ควรรู้</div>
+    </div>
+  </div>
 </header>
-<main>
-  <input id="search" placeholder="🔍 ค้นหาโรค / อาการ..." style="margin-bottom:12px;">
+
+<main class="pull-up">
+  <div style="position:relative;margin-bottom:12px;">
+    <input id="search" placeholder="🔍 ค้นหาโรค หรือ อาการ..." style="padding-left:14px;">
+  </div>
   <div id="articles"></div>
 </main>
 
 <script src="../shared/api.js"></script>
 <script>
-// Static KB — ในอนาคตดึงจาก backend ได้
 const ARTICLES = [
   {
     id: "parvo",
-    title: "ไวรัสพาร์โว (Canine Parvovirus)",
+    title: "ไวรัสพาร์โว",
+    subtitle: "Canine Parvovirus",
     emoji: "🤮",
     tags: ["ลูกหมา","ท้องเสียเลือด","อาเจียน"],
     severity: "RED",
     body: `พาร์โวเป็นไวรัสที่ติดต่อง่ายและรุนแรง มักพบในลูกสุนัขอายุน้อยกว่า 1 ปีที่ยังไม่ได้ฉีดวัคซีน
-อาการเด่น: อาเจียนรุนแรง ท้องเสียมีเลือดปน ซึมมาก ไม่กินอาหาร ขาดน้ำ
-การป้องกัน: ฉีดวัคซีน DHPP ตามโปรแกรม (เริ่มที่ 6-8 สัปดาห์, เข็มกระตุ้นทุก 3-4 สัปดาห์ 3-4 ครั้ง)
-สิ่งที่ต้องทำ: หากสงสัย ให้พาไป รพ.สัตว์ทันที — โรคนี้มีอัตราตายสูงหากไม่รักษา`,
+
+อาการเด่น
+• อาเจียนรุนแรง
+• ท้องเสียมีเลือดปน
+• ซึมมาก ไม่กินอาหาร
+• ขาดน้ำ
+
+การป้องกัน
+ฉีดวัคซีน DHPP ตามโปรแกรม (เริ่มที่ 6-8 สัปดาห์, เข็มกระตุ้นทุก 3-4 สัปดาห์ 3-4 ครั้ง)
+
+ต้องทำ
+หากสงสัย ให้พาไป รพ.สัตว์ทันที — โรคนี้มีอัตราตายสูงหากไม่รักษา`,
   },
   {
     id: "heatstroke",
-    title: "ฮีตสโตรก (Heat Stroke)",
+    title: "ฮีตสโตรก",
+    subtitle: "Heat Stroke",
     emoji: "🌡️",
     tags: ["หอบ","ร้อน","หน้าสั้น"],
     severity: "RED",
     body: `Heat Stroke เกิดจากอุณหภูมิร่างกายสุนัขสูงเกิน 41°C มักพบในฤดูร้อน หรือสุนัขที่ถูกทิ้งในรถ
-สุนัขเสี่ยงสูง: พันธุ์หน้าสั้น (ปั๊ก บูลด็อก ชิวาวา), อ้วน, อายุมาก, มีโรคประจำตัว
-อาการ: หอบหนัก ลิ้นห้อย น้ำลายไหล ตัวร้อนจัด เซื่อง อาจชัก/หมดสติ
-การช่วยเหลือ: ลดอุณหภูมิด้วยน้ำเย็น (ไม่ใช่น้ำแข็ง) ที่หู ท้อง ขาหนีบ — และรีบพาไป รพ.สัตว์`,
+
+สุนัขเสี่ยงสูง
+พันธุ์หน้าสั้น (ปั๊ก บูลด็อก ชิวาวา), อ้วน, อายุมาก, มีโรคประจำตัว
+
+อาการ
+หอบหนัก ลิ้นห้อย น้ำลายไหล ตัวร้อนจัด เซื่อง อาจชัก/หมดสติ
+
+การช่วยเหลือ
+ลดอุณหภูมิด้วยน้ำเย็น (ไม่ใช่น้ำแข็ง) ที่หู ท้อง ขาหนีบ — และรีบพาไป รพ.สัตว์`,
   },
   {
     id: "ehrlichia",
-    title: "โรคจากเห็บ Ehrlichiosis & Babesiosis",
+    title: "โรคจากเห็บ",
+    subtitle: "Ehrlichiosis & Babesiosis",
     emoji: "🕷️",
     tags: ["เห็บ","เลือดกำเดา","เหงือกซีด"],
     severity: "ORANGE",
     body: `ประเทศไทยพบโรค Ehrlichia canis และ Babesia บ่อยในพื้นที่เขตร้อน
-Ehrlichia: ซึม เหงือกซีด เลือดกำเดาไหล จุดจ้ำเลือดใต้ผิว เกล็ดเลือดต่ำ
-Babesia: ปัสสาวะสีน้ำโค้ก เหงือกเหลือง โลหิตจางจากเม็ดเลือดแดงแตก
-การป้องกัน: ใช้ยาป้องกันเห็บทุกเดือน (NexGard / Bravecto / Simparica) + ตรวจเช็คเห็บหลังพาไปเดินสวน`,
+
+Ehrlichia
+ซึม เหงือกซีด เลือดกำเดาไหล จุดจ้ำเลือดใต้ผิว เกล็ดเลือดต่ำ
+
+Babesia
+ปัสสาวะสีน้ำโค้ก เหงือกเหลือง โลหิตจางจากเม็ดเลือดแดงแตก
+
+การป้องกัน
+ใช้ยาป้องกันเห็บทุกเดือน (NexGard / Bravecto / Simparica) + ตรวจเช็คเห็บหลังพาไปเดินสวน`,
   },
   {
     id: "vaccination",
-    title: "ตารางวัคซีนสำหรับลูกสุนัข",
+    title: "ตารางวัคซีน",
+    subtitle: "สำหรับลูกสุนัข",
     emoji: "💉",
     tags: ["วัคซีน","ป้องกัน"],
     severity: "GREEN",
-    body: `โปรแกรมวัคซีนมาตรฐานในไทย:
-- 6-8 สัปดาห์: วัคซีนรวม DHPP เข็มที่ 1
-- 10-12 สัปดาห์: DHPP เข็มที่ 2
-- 14-16 สัปดาห์: DHPP เข็มที่ 3 + พิษสุนัขบ้า
-- 1 ปี: กระตุ้นประจำปี
-วัคซีนเสริม: โรคฉี่หนู (Lepto), Kennel Cough, Corona`,
+    body: `โปรแกรมวัคซีนมาตรฐานในไทย
+• 6-8 สัปดาห์: วัคซีนรวม DHPP เข็มที่ 1
+• 10-12 สัปดาห์: DHPP เข็มที่ 2
+• 14-16 สัปดาห์: DHPP เข็มที่ 3 + พิษสุนัขบ้า
+• 1 ปี: กระตุ้นประจำปี
+
+วัคซีนเสริม
+โรคฉี่หนู (Lepto), Kennel Cough, Corona`,
   },
   {
     id: "when-to-worry",
-    title: "สัญญาณที่ต้องพาไป รพ.สัตว์ทันที",
+    title: "สัญญาณที่ต้องไป รพ.ทันที",
+    subtitle: "Emergency Red Flags",
     emoji: "⚠️",
     tags: ["ฉุกเฉิน"],
     severity: "RED",
     body: `หากพบอาการต่อไปนี้ ให้พาไป รพ.สัตว์ทันที (24 ชม.):
+
 • ชัก, หมดสติ, เรียกไม่ตอบ
 • หายใจไม่ออก, ลิ้นม่วง
 • อาเจียน/ท้องเสียมีเลือด > 2 ครั้ง
@@ -91,22 +128,37 @@ Babesia: ปัสสาวะสีน้ำโค้ก เหงือกเ�
   function render(filter = "") {
     const f = filter.toLowerCase();
     const items = ARTICLES.filter(a =>
-      !f || a.title.toLowerCase().includes(f) || a.tags.some(t => t.toLowerCase().includes(f)) || a.body.toLowerCase().includes(f)
+      !f || a.title.toLowerCase().includes(f)
+         || a.subtitle.toLowerCase().includes(f)
+         || a.tags.some(t => t.toLowerCase().includes(f))
+         || a.body.toLowerCase().includes(f)
     );
     if (items.length === 0) {
-      container.innerHTML = `<div class="empty"><div class="emoji">🔍</div><p>ไม่พบบทความ</p></div>`;
+      container.innerHTML = `
+        <div class="empty">
+          <div class="emoji">🔍</div>
+          <h3>ไม่พบบทความ</h3>
+          <p>ลองค้นหาด้วยคำอื่น</p>
+        </div>`;
       return;
     }
     container.innerHTML = items.map(a => {
       const m = DW.triage.meta(a.severity);
-      return `<div class="card">
-        <h3>${a.emoji} ${a.title}</h3>
-        <div style="margin-bottom:8px;">
-          ${a.tags.map(t => `<span class="chip">${t}</span>`).join('')}
-          <span class="chip ${m.cls.toLowerCase()}">${m.label}</span>
-        </div>
-        <p style="white-space:pre-line;font-size:14px;">${a.body}</p>
-      </div>`;
+      return `
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+            <div style="font-size:36px;">${a.emoji}</div>
+            <div style="flex:1;min-width:0;">
+              <h2 style="margin:0;">${a.title}</h2>
+              <div class="muted" style="margin-top:2px;">${a.subtitle}</div>
+            </div>
+            <span class="chip ${m.cls.toLowerCase()}">${m.label}</span>
+          </div>
+          <div style="margin:0 0 12px;">
+            ${a.tags.map(t => `<span class="chip">#${t}</span>`).join('')}
+          </div>
+          <p style="white-space:pre-line;font-size:14px;margin:0;color:var(--text-2);">${a.body}</p>
+        </div>`;
     }).join("");
   }
 
