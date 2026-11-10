@@ -3,62 +3,245 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>DOGGYWELL — ประเมินสุขภาพน้องหมาด้วย AI</title>
+  <title>คลังความรู้ — DOGGYWELL</title>
   <link rel="stylesheet" href="shared/style.css">
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>
+    :root { --cocoa: #8B6B4A; --cocoa-dark: #6F5235; }
+    body { background: var(--surface-2); padding-bottom: calc(110px + env(safe-area-inset-bottom)); font-size: 14px; }
+
+    .t-h1    { font-family: var(--font-display); font-weight: 700; font-size: 18px; letter-spacing: -0.2px; }
+    .t-sub   { font-size: 12px; opacity: 0.9; }
+
+    .home-header {
+      background: linear-gradient(135deg, var(--cocoa) 0%, var(--cocoa-dark) 100%);
+      color: white; padding: 18px 20px 22px;
+      position: sticky; top: 0; z-index: 20;
+    }
+    .home-header h1 { margin: 0; }
+    .home-header .sub { margin-top: 3px; }
+
+    main { padding: 14px; max-width: 480px; margin: 0 auto; }
+
+    .search-wrap {
+      position: relative; margin-bottom: 20px;
+    }
+    .search-wrap svg {
+      position: absolute; left: 14px; top: 50%;
+      transform: translateY(-50%);
+      width: 16px; height: 16px;
+      stroke: var(--text-3); stroke-width: 2; fill: none;
+      pointer-events: none;
+    }
+    .search-wrap input {
+      width: 100%; padding: 12px 14px 12px 40px;
+      border: 1px solid var(--border); border-radius: var(--r-full);
+      background: white; font-family: inherit; font-size: 14px;
+    }
+    .search-wrap input:focus {
+      outline: none; border-color: var(--cocoa);
+      box-shadow: 0 0 0 3px rgba(139,107,74,.15);
+    }
+
+    .sec-title {
+      font-family: var(--font-display);
+      font-weight: 700; font-size: 16px;
+      margin: 0 0 12px;
+    }
+
+    .cat-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 10px; margin-bottom: 22px;
+    }
+    .cat-card {
+      background: white; border-radius: var(--r-lg);
+      padding: 18px 14px 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer; text-align: center;
+      text-decoration: none; color: inherit;
+      transition: transform .12s;
+    }
+    .cat-card:active { transform: scale(.97); }
+    .cat-ico {
+      width: 56px; height: 56px; margin: 0 auto 10px;
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .cat-ico svg { width: 36px; height: 36px; }
+    .cat-ico.red    { background: #FEE2E2; color: #DC2626; }
+    .cat-ico.pink   { background: #FCE7F3; color: #BE185D; }
+    .cat-ico.lung   { background: #FEE2E2; color: #DC2626; }
+    .cat-ico.wound  { background: #FFEDD5; color: #C2410C; }
+    .cat-ico.skin   { background: #FFE4E6; color: #BE123C; }
+    .cat-ico.food   { background: #FEF3C7; color: #B45309; }
+    .cat-name {
+      font-weight: 700; font-size: 14px;
+      margin-bottom: 3px; line-height: 1.3;
+    }
+    .cat-count { font-size: 11px; color: var(--text-3); }
+
+    .feat-card {
+      background: white; border-radius: var(--r-lg);
+      padding: 14px; border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: flex; gap: 12px; align-items: center;
+      cursor: pointer;
+      text-decoration: none; color: inherit;
+    }
+    .feat-ico {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: #FEF3C7; color: #B45309;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .feat-ico svg { width: 28px; height: 28px; stroke: currentColor; stroke-width: 1.8; fill: currentColor; fill-opacity: .15; }
+    .feat-body { flex: 1; min-width: 0; }
+    .feat-title { font-weight: 700; font-size: 14px; line-height: 1.4; margin-bottom: 4px; }
+    .feat-meta { font-size: 11px; color: var(--text-3); }
+
+    .btm-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: white; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+    }
+    .btm-nav a {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      color: #9CA3AF; font-size: 12px; padding: 4px; text-decoration: none;
+    }
+    .btm-nav a .ic { width: 24px; height: 24px; stroke: currentColor; stroke-width: 1.7; fill: none; }
+    .btm-nav a.active { color: var(--green); font-weight: 700; }
+  </style>
 </head>
 <body>
 
-<header class="app-header">
-  <div class="wrap">
-    <span class="emoji">🐾</span>
-    <div>
-      <h1>DOGGYWELL</h1>
-      <div class="sub">ประเมินสุขภาพน้องหมาเบื้องต้นด้วย AI</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Bottom nav -->
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-hospital" viewBox="0 0 24 24"><path d="M5 21V10l7-5 7 5v11"/><path d="M9 21v-7h6v7"/><path d="M12 7v3M10.5 8.5h3"/></symbol>
+    <symbol id="i-profile" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 21h6M10 18h4"/><path d="M12 3a6 6 0 0 0-4 10.5c1 1 1.5 2 1.5 3.5h5c0-1.5.5-2.5 1.5-3.5A6 6 0 0 0 12 3z"/></symbol>
+    <!-- Category icons -->
+    <symbol id="c-siren" viewBox="0 0 48 48">
+      <path d="M12 32h24v6H12z" fill="#CBD5E1"/>
+      <path d="M14 28c0-6 4-10 10-10s10 4 10 10v4H14z" fill="#EF4444" stroke="#DC2626" stroke-width="1.5"/>
+      <circle cx="24" cy="24" r="2.5" fill="#FEE2E2"/>
+      <path d="M24 10v6M15 14l3 4M33 14l-3 4M8 22l4 2M40 22l-4 2" stroke="#EF4444" stroke-width="2" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="c-intestine" viewBox="0 0 48 48" fill="none" stroke="#BE185D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 10c0 4 4 4 4 8s-4 4-4 8 4 4 4 8" fill="#FBCFE8"/>
+      <path d="M22 10c0 4 4 4 4 8s-4 4-4 8 4 4 4 8" fill="#FBCFE8"/>
+      <path d="M30 10c0 4 4 4 4 8s-4 4-4 8 4 4 4 8" fill="#FBCFE8"/>
+    </symbol>
+    <symbol id="c-lung" viewBox="0 0 48 48" fill="#FECACA" stroke="#DC2626" stroke-width="1.8" stroke-linejoin="round">
+      <path d="M24 10v22M18 32c-4 0-8-3-8-10s2-12 6-14c0 0 2 2 2 8v16c0 0 0 0 0 0z"/>
+      <path d="M30 32c4 0 8-3 8-10s-2-12-6-14c0 0-2 2-2 8v16c0 0 0 0 0 0z"/>
+    </symbol>
+    <symbol id="c-dog" viewBox="0 0 48 48">
+      <path d="M10 18c0-6 4-10 7-10 2 0 3 1 4 3M38 18c0-6-4-10-7-10-2 0-3 1-4 3" fill="#C2410C"/>
+      <path d="M8 26c0 10 7 14 16 14s16-4 16-14c0-6-4-12-8-14l-4 4h-8l-4-4c-4 2-8 8-8 14z" fill="#EA580C" stroke="#C2410C" stroke-width="1.5"/>
+      <circle cx="18" cy="24" r="2" fill="#1C1917"/>
+      <circle cx="30" cy="24" r="2" fill="#1C1917"/>
+      <path d="M22 30c1 1 2 1.5 2 1.5s1-.5 2-1.5" stroke="#1C1917" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <circle cx="24" cy="28" r="1.5" fill="#1C1917"/>
+    </symbol>
+    <symbol id="c-skin" viewBox="0 0 48 48">
+      <path d="M6 30h36v10H6z" fill="#FBCFE8" stroke="#DB2777" stroke-width="1.2"/>
+      <path d="M6 30h36l-2-6H8z" fill="#FDE68A" stroke="#D97706" stroke-width="1.2"/>
+      <path d="M14 24l2-10M20 24l2-14M26 24l2-8M32 24l2-12M38 24l2-10" stroke="#78350F" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="c-food" viewBox="0 0 48 48">
+      <ellipse cx="24" cy="38" rx="18" ry="4" fill="#B45309"/>
+      <path d="M6 30c0 5 8 8 18 8s18-3 18-8" fill="#C2410C" stroke="#B45309" stroke-width="1.5"/>
+      <ellipse cx="24" cy="26" rx="18" ry="6" fill="#DC2626"/>
+      <circle cx="16" cy="24" r="2" fill="#92400E"/>
+      <circle cx="26" cy="25" r="2.5" fill="#92400E"/>
+      <circle cx="34" cy="23" r="1.8" fill="#92400E"/>
+      <circle cx="22" cy="28" r="1.5" fill="#92400E"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="home-header">
+  <h1 class="t-h1">คลังความรู้</h1>
+  <div class="sub t-sub">Knowledge Base</div>
+</div>
+
+<main>
+  <div class="search-wrap">
+    <svg><use href="#i-search"/></svg>
+    <input id="search" placeholder="ค้นหาบทความ...">
+  </div>
+
+  <h2 class="sec-title">หมวดหมู่</h2>
+
+  <div class="cat-grid">
+    <a class="cat-card" href="kb/?cat=emergency">
+      <div class="cat-ico red"><svg><use href="#c-siren"/></svg></div>
+      <div class="cat-name">อาการฉุกเฉิน<br>ที่ต้องรู้</div>
+      <div class="cat-count">8 บทความ</div>
+    </a>
+    <a class="cat-card" href="kb/?cat=gi">
+      <div class="cat-ico pink"><svg><use href="#c-intestine"/></svg></div>
+      <div class="cat-name">ระบบ<br>ทางเดินอาหาร</div>
+      <div class="cat-count">12 บทความ</div>
+    </a>
+    <a class="cat-card" href="kb/?cat=respiratory">
+      <div class="cat-ico lung"><svg><use href="#c-lung"/></svg></div>
+      <div class="cat-name">ระบบ<br>หายใจ</div>
+      <div class="cat-count">6 บทความ</div>
+    </a>
+    <a class="cat-card" href="kb/?cat=wound">
+      <div class="cat-ico wound"><svg><use href="#c-dog"/></svg></div>
+      <div class="cat-name">บาดแผล<br>และอุบัติเหตุ</div>
+      <div class="cat-count">9 บทความ</div>
+    </a>
+    <a class="cat-card" href="kb/?cat=skin">
+      <div class="cat-ico skin"><svg><use href="#c-skin"/></svg></div>
+      <div class="cat-name">ผิวหนัง<br>และภูมิแพ้</div>
+      <div class="cat-count">7 บทความ</div>
+    </a>
+    <a class="cat-card" href="kb/?cat=poison">
+      <div class="cat-ico food"><svg><use href="#c-food"/></svg></div>
+      <div class="cat-name">อาหาร<br>เป็นพิษ</div>
+      <div class="cat-count">5 บทความ</div>
+    </a>
+  </div>
+
+  <h2 class="sec-title">บทความแนะนำ</h2>
+
+  <a class="feat-card" href="kb/#when-to-worry">
+    <div class="feat-ico"><svg><use href="#i-bulb"/></svg></div>
+    <div class="feat-body">
+      <div class="feat-title">10 สัญญาณที่บอกว่าสุนัขของคุณต้องไป รพ. ทันที</div>
+      <div class="feat-meta">อ่าน 5 นาที · อัปเดต 3 วันก่อน</div>
     </div>
-  </div>
-</header>
-
-<main class="pull-up">
-
-  <div class="card elevated">
-    <h2>สวัสดีค่ะ 👋</h2>
-    <p>ดูข้อมูลและความรู้เกี่ยวกับน้องหมาของคุณได้ที่นี่</p>
-    <p class="muted" style="font-size:13px;margin-top:8px;">
-      💬 ประเมินอาการทำผ่านแชท LINE — พิมพ์อาการให้บอทได้เลยค่ะ
-    </p>
-  </div>
-
-  <div class="section-title">เมนู (ดูข้อมูล)</div>
-
-  <div class="menu-grid">
-    <a class="menu-tile primary" href="profile/">
-      <span class="ico">🐕</span>
-      <span class="name">โปรไฟล์น้องหมา</span>
-    </a>
-
-    <a class="menu-tile" href="history/">
-      <span class="ico">📋</span>
-      <span class="name">ประวัติประเมิน</span>
-    </a>
-
-    <a class="menu-tile" href="kb/">
-      <span class="ico">📚</span>
-      <span class="name">คลังความรู้</span>
-    </a>
-
-    <a class="menu-tile" href="findvet/">
-      <span class="ico">🏥</span>
-      <span class="name">หาคลินิก</span>
-    </a>
-  </div>
-
-  <div class="divider"></div>
-
-  <p class="muted center">
-    DoggyWell v0.1 · Senior Project 2026
-  </p>
-
+  </a>
 </main>
 
+<nav class="btm-nav">
+  <a href="#" class="active"><svg class="ic"><use href="#i-home"/></svg>Home</a>
+  <a href="history/"><svg class="ic"><use href="#i-history"/></svg>History</a>
+  <a href="findvet/"><svg class="ic"><use href="#i-hospital"/></svg>Hospitals</a>
+  <a href="profile/"><svg class="ic"><use href="#i-profile"/></svg>Profile</a>
+</nav>
+
+<script src="shared/api.js"></script>
+<script>
+(async function () {
+  await DW.init("home");
+  // Search → go to KB page with query
+  const s = document.getElementById("search");
+  s.addEventListener("keypress", (e) => {
+    if (e.key === "Enter" && s.value.trim()) {
+      location.href = "kb/?q=" + encodeURIComponent(s.value.trim());
+    }
+  });
+})();
+</script>
 </body>
 </html>
