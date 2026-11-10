@@ -63,10 +63,11 @@ def _active_session(db: Session, user: User) -> DialogueSession | None:
 
 def _welcome_text() -> str:
     return (
-        "🐕 ยินดีต้อนรับสู่ DOGGYWELL!\n"
-        "ฉันช่วยประเมินสุขภาพน้องหมาเบื้องต้นได้ค่ะ\n\n"
-        "📌 ก่อนใช้งาน กรุณาเพิ่มข้อมูลน้องหมาที่เมนู 'โปรไฟล์' ก่อน\n"
-        "แล้วพิมพ์อธิบายอาการได้เลย เช่น 'อ้วก 3 ครั้ง ท้องเสีย ซึม'"
+        "สวัสดีค่ะ 🐾\n"
+        "ยินดีต้อนรับสู่ DOGGYWELL!\n\n"
+        "ฉันช่วยประเมินสุขภาพน้องหมาเบื้องต้นได้ค่ะ 🩺\n\n"
+        "👇 กดเมนู '🩺 ประเมินอาการ' ด้านล่างเพื่อเริ่มได้เลย\n"
+        "หรือพิมพ์อาการที่สังเกตเห็นมาค่ะ"
     )
 
 
@@ -129,17 +130,27 @@ def _handle_text(event: MessageEvent, user: User, db: Session):
 
     dog = db.scalar(select(Dog).where(Dog.user_id == user.id).order_by(Dog.created_at))
 
-    # No dogs at all → begin registration flow (ask for name in chat)
+    # No dogs → start registration (ask name)
     if not dog:
         _, step = mgr.start_with_dog_selection(user.id)
         _reply(reply_token, _step_to_messages(step))
         return
 
+    # Continue an active assessment conversation
     if active and active.state not in ("DONE", "ABORTED"):
         step = mgr.handle_followup_text(active, text)
-    else:
+        _reply(reply_token, _step_to_messages(step))
+        return
+
+    # Fresh message with dog already registered → only START if it looks like a symptom
+    from ..nlp import extract_symptoms, extract_context_answers
+    if extract_symptoms(text) or extract_context_answers(text):
         _, step = mgr.start(user.id, dog.id, text)
-    _reply(reply_token, _step_to_messages(step))
+        _reply(reply_token, _step_to_messages(step))
+        return
+
+    # Casual greeting / unknown input → friendly welcome
+    _reply(reply_token, [TextMessage(text=_welcome_text())])
 
 
 def _handle_postback(event: PostbackEvent, user: User, db: Session):
