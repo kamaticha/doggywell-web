@@ -118,15 +118,24 @@ def _handle_text(event: MessageEvent, user: User, db: Session):
         _reply(reply_token, [TextMessage(text="เริ่มใหม่ค่ะ 🐾 พิมพ์อาการของน้องหมามาได้เลย")])
         return
 
-    # Pick a dog. For MVP: use the first dog registered.
-    dog = db.scalar(select(Dog).where(Dog.user_id == user.id).order_by(Dog.created_at))
-    if not dog:
-        _reply(reply_token, [TextMessage(text="⚠️ ยังไม่มีข้อมูลน้องหมาค่ะ กรุณาเพิ่มที่เมนู 'โปรไฟล์' ก่อน")])
-        return
-
     mgr = DialogueManager(db)
     active = _active_session(db, user)
-    if active:
+
+    # If an active session is waiting for a dog's name → treat text as name
+    if active and active.state == "WAITING_DOG_NAME":
+        step = mgr.handle_dog_name(active, text)
+        _reply(reply_token, _step_to_messages(step))
+        return
+
+    dog = db.scalar(select(Dog).where(Dog.user_id == user.id).order_by(Dog.created_at))
+
+    # No dogs at all → begin registration flow (ask for name in chat)
+    if not dog:
+        _, step = mgr.start_with_dog_selection(user.id)
+        _reply(reply_token, _step_to_messages(step))
+        return
+
+    if active and active.state not in ("DONE", "ABORTED"):
         step = mgr.handle_followup_text(active, text)
     else:
         _, step = mgr.start(user.id, dog.id, text)

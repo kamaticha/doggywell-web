@@ -91,22 +91,44 @@ class DialogueManager:
         step = self._advance(session, initial_text=initial_text)
         return session, step
 
-    def start_with_dog_selection(self, user_id: int) -> tuple[DialogueSession, DialogueStep]:
-        """Begin a new session and ask the owner which dog this is about.
-        If only one dog registered, pick it automatically.
-        If none, prompt to register first."""
+    _EXAMPLE_PROMPT = (
+        "บอกอาการที่สังเกตเห็นมาได้เลยค่ะ 🩺\n\n"
+        "ตัวอย่างเช่น:\n"
+        "• 'อ้วก 3 ครั้ง ท้องเสียเลือด ซึม'\n"
+        "• 'หอบหนัก ตัวร้อน อยู่กลางแดด 1 ชั่วโมง'\n"
+        "• 'เห็บเยอะ เหงือกซีด เลือดกำเดา'\n"
+        "• 'ลูกหมา 2 เดือน ไม่ได้ฉีดวัคซีน อ้วก 3 ครั้ง'\n\n"
+        "💡 ยิ่งพิมพ์ละเอียด (เวลา จำนวนครั้ง อายุ) ยิ่งแม่นยำ"
+    )
+
+    def start_with_dog_selection(self, user_id: int) -> tuple[DialogueSession | None, DialogueStep]:
+        """Rich Menu 'ประเมินอาการ' tapped. Handles 3 cases:
+          - No dogs → ask for the dog's name in chat
+          - One dog → pick it, prompt for symptoms
+          - Many dogs → Quick Reply to pick"""
         dogs = self.db.scalars(
             select(Dog).where(Dog.user_id == user_id).order_by(Dog.created_at)
         ).all()
 
+        # No dogs yet → register the first one via chat
         if not dogs:
-            return None, DialogueStep(
+            session = DialogueSession(
+                user_id=user_id, dog_id=None,
+                state="WAITING_DOG_NAME", extracted_symptoms=[],
+                answers={}, candidate_rules=[], asked_questions=[],
+            )
+            self.db.add(session)
+            self.db.commit()
+            self.db.refresh(session)
+            return session, DialogueStep(
                 kind="text",
-                text=("⚠️ ยังไม่มีข้อมูลน้องหมาค่ะ\n"
-                      "กรุณากดเมนู '🐕 ข้อมูลสุนัข' เพื่อเพิ่มน้องหมาก่อนนะคะ"),
+                text=("สวัสดีค่ะ 🐾\n"
+                      "เป็นครั้งแรกที่คุยกันนะคะ\n\n"
+                      "น้องหมาของคุณชื่ออะไรคะ?\n"
+                      "(พิมพ์ชื่อตอบกลับมาได้เลยค่ะ)"),
             )
 
-        # Single dog → skip selection
+        # Single dog → skip selection, prompt for symptoms
         if len(dogs) == 1:
             session = DialogueSession(
                 user_id=user_id, dog_id=dogs[0].id,
@@ -118,13 +140,10 @@ class DialogueManager:
             self.db.refresh(session)
             return session, DialogueStep(
                 kind="text",
-                text=(f"🩺 เริ่มประเมินให้ {dogs[0].name} นะคะ\n\n"
-                      f"บอกอาการที่สังเกตเห็นมาค่ะ เช่น\n"
-                      f"'อ้วก 3 ครั้ง ท้องเสียเลือด ซึม'\n"
-                      f"หรือ 'หอบหนัก อยู่กลางแดด 1 ชั่วโมง'"),
+                text=f"🩺 เริ่มประเมินให้ {dogs[0].name} นะคะ\n\n{self._EXAMPLE_PROMPT}",
             )
 
-        # Multiple dogs → create session in SELECT_DOG state + Quick Reply
+        # Multiple dogs → Quick Reply
         session = DialogueSession(
             user_id=user_id, dog_id=None,
             state="SELECT_DOG", extracted_symptoms=[],
@@ -133,7 +152,6 @@ class DialogueManager:
         self.db.add(session)
         self.db.commit()
         self.db.refresh(session)
-
         return session, DialogueStep(
             kind="question",
             text="🩺 ประเมินให้น้องตัวไหนดีคะ?",
@@ -141,6 +159,27 @@ class DialogueManager:
                 {"label": d.name[:20], "value": d.id, "question_code": "SELECT_DOG"}
                 for d in dogs
             ],
+        )
+
+    def handle_dog_name(self, session: DialogueSession, name: str) -> DialogueStep:
+        """User typed a dog name in WAITING_DOG_NAME state → create dog record."""
+        name = name.strip()[:64]
+        if not name or len(name) < 1:
+            return DialogueStep(
+                kind="text",
+                text="กรุณาพิมพ์ชื่อน้องหมา (เช่น 'ลูกตาล', 'parker')"
+            )
+        dog = Dog(user_id=session.user_id, name=name)
+        self.db.add(dog)
+        self.db.commit()
+        self.db.refresh(dog)
+        session.dog_id = dog.id
+        session.state = "COLLECT_SYMPTOMS"
+        self.db.commit()
+        return DialogueStep(
+            kind="text",
+            text=(f"✅ บันทึก '{dog.name}' เรียบร้อยค่ะ 🐕\n\n"
+                  f"{self._EXAMPLE_PROMPT}"),
         )
 
     def handle_dog_selection(self, session: DialogueSession, dog_id: int) -> DialogueStep:
@@ -153,9 +192,7 @@ class DialogueManager:
         self.db.commit()
         return DialogueStep(
             kind="text",
-            text=(f"🩺 เริ่มประเมินให้ {dog.name} นะคะ\n\n"
-                  f"บอกอาการที่สังเกตเห็นมาค่ะ เช่น\n"
-                  f"'อ้วก 3 ครั้ง ท้องเสียเลือด ซึม'"),
+            text=f"🩺 เริ่มประเมินให้ {dog.name} นะคะ\n\n{self._EXAMPLE_PROMPT}",
         )
 
     def handle_answer(self, session: DialogueSession, question_code: str, value: Any) -> DialogueStep:
