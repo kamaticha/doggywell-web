@@ -34,16 +34,16 @@
 
   DW.init = async function (pageKey) {
     const useMock = new URLSearchParams(location.search).get("mock") === "1";
-    const inLiff = location.hostname === "liff.line.me" ||
-                   new URLSearchParams(location.search).has("liff.state");
 
-    if (useMock || typeof liff === "undefined" || !inLiff) {
+    if (useMock || typeof liff === "undefined") {
       DW.user = _mockUser();
       console.log("[DW] Mock mode, user=", DW.user.userId);
       return DW.user;
     }
 
-    // Fetch LIFF IDs from backend
+    // Fetch LIFF IDs from backend (always try — even when opened directly
+    // from Rich Menu URI pointing to onrender.com, LIFF SDK handles LINE
+    // Login redirect flow to get the user's profile.)
     let liffId = window.DW_LIFF_ID;
     if (!liffId && pageKey) {
       try {
@@ -62,11 +62,13 @@
     try {
       await liff.init({ liffId });
       if (!liff.isLoggedIn()) {
-        liff.login();
+        // Inside LINE in-app browser → silent login; outside → OAuth redirect
+        liff.login({ redirectUri: location.href });
         return;
       }
       const profile = await liff.getProfile();
       DW.user = profile;
+      console.log("[DW] LIFF user =", profile.userId);
       return profile;
     } catch (err) {
       console.warn("[DW] liff.init failed → mock mode:", err);

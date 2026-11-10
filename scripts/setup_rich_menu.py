@@ -52,15 +52,30 @@ def liff_url(key: str) -> str:
 BASE_URL = os.getenv("BASE_URL", "https://doggywell-web-production.up.railway.app")
 
 
+import json as _json
+
+
+def _postback_action(page: str, label: str, display_text: str) -> dict:
+    """Postback → webhook._handle_rich_menu() replies in chat only."""
+    return {
+        "type": "postback",
+        "label": label,
+        "data": _json.dumps({"action": "open_liff", "page": page}, ensure_ascii=False),
+        "displayText": display_text,
+    }
+
+
+RENDER_BASE = os.getenv("RENDER_BASE", "https://doggywell-web-2.onrender.com")
+
+
 def _uri_action(page: str, label: str) -> dict:
-    """Use our backend's redirect endpoint. The URI opens LINE's in-app
-    browser → hits /open/<page> → gets 302 → follows to LIFF URL → LIFF opens.
-    This single-tap flow works around LINE's cross-channel Rich Menu→LIFF
-    system error."""
+    """Opens the LIFF endpoint URL DIRECTLY in LINE in-app browser,
+    bypassing liff.line.me → avoids the iOS cross-channel LIFF system
+    error. LIFF SDK on the page handles auth via LINE Login redirect."""
     return {
         "type": "uri",
         "label": label,
-        "uri": f"{BASE_URL}/open/{page}",
+        "uri": f"{RENDER_BASE}/liff/{page}/",
     }
 
 
@@ -70,16 +85,18 @@ RICH_MENU_BODY = {
     "name": "DOGGYWELL main menu",
     "chatBarText": "เมนู",
     "areas": [
+        # 🩺 Assessment → postback (ตอบในแชท — ทำงาน 100%)
         {"bounds": {"x": 0, "y": 0, "width": 1675, "height": 843},
-         "action": _uri_action("assessment", "ประเมินอาการ")},
+         "action": _postback_action("assessment", "ประเมินอาการ", "🩺 ประเมินอาการ")},
+        # 🐕 📚 🏥 📋 → เปิด LIFF web
         {"bounds": {"x": 1675, "y": 0, "width": 825, "height": 843},
-         "action": _uri_action("profile", "โปรไฟล์น้องหมา")},
+         "action": _uri_action("profile", "ข้อมูลสุนัขของฉัน")},
         {"bounds": {"x": 0, "y": 843, "width": 833, "height": 843},
          "action": _uri_action("kb", "คลังความรู้")},
         {"bounds": {"x": 833, "y": 843, "width": 833, "height": 843},
-         "action": _uri_action("findvet", "หาคลินิก")},
+         "action": _uri_action("findvet", "ค้นหาโรงพยาบาล")},
         {"bounds": {"x": 1666, "y": 843, "width": 834, "height": 843},
-         "action": _uri_action("history", "ประวัติ")},
+         "action": _uri_action("history", "ประวัติการประเมิน")},
     ],
 }
 
