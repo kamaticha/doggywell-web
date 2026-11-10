@@ -146,8 +146,10 @@ def _handle_postback(event: PostbackEvent, user: User, db: Session):
         return
 
     if data.get("action") == "open_liff":
-        # Rich Menu tapped → reply with a Flex card with a tap-to-open button
-        # (workaround for cross-channel Rich Menu→LIFF "system error")
+        # Rich Menu tapped → reply with a text message containing the LIFF URL.
+        # LINE auto-converts URLs in chat to clickable links — and the user
+        # confirmed tapping a LIFF URL in chat opens LIFF reliably (unlike
+        # direct Rich Menu URI action which fails on cross-channel LIFF).
         page = data.get("page", "")
         liff_ids = {
             "profile":    settings.LIFF_ID_PROFILE,
@@ -157,20 +159,20 @@ def _handle_postback(event: PostbackEvent, user: User, db: Session):
             "findvet":    settings.LIFF_ID_FINDVET,
         }
         page_meta = {
-            "profile":    ("🐕 โปรไฟล์น้องหมา",   "จัดการข้อมูลน้องหมาของคุณ", "#FB8C00"),
-            "assessment": ("🩺 ประเมินอาการ",      "เริ่มประเมินอาการน้องหมา",   "#00B900"),
-            "history":    ("📋 ประวัติการประเมิน", "ดูประวัติที่เคยประเมินไว้",   "#607D8B"),
-            "kb":         ("📚 คลังความรู้",       "บทความโรคสุนัขที่ควรรู้",     "#1976D2"),
-            "findvet":    ("🏥 หาคลินิก",         "ค้นหาคลินิกสัตว์ใกล้ฉัน",     "#E53935"),
+            "profile":    ("🐕", "โปรไฟล์น้องหมา",   "จัดการข้อมูลน้องหมาของคุณ"),
+            "assessment": ("🩺", "ประเมินอาการ",     "เริ่มประเมินอาการน้องหมา"),
+            "history":    ("📋", "ประวัติการประเมิน", "ดูประวัติที่เคยประเมินไว้"),
+            "kb":         ("📚", "คลังความรู้",      "บทความโรคสุนัขที่ควรรู้"),
+            "findvet":    ("🏥", "หาคลินิก",        "ค้นหาคลินิกสัตว์ใกล้ฉัน"),
         }
         liff_id = liff_ids.get(page)
         if not liff_id:
             _reply(reply_token, [TextMessage(text="⚠️ หน้าที่เลือกไม่ถูกต้อง")])
             return
-        title, desc, color = page_meta.get(page, (page, "", "#00B900"))
+        emoji, title, desc = page_meta.get(page, ("", page, ""))
         url = f"https://liff.line.me/{liff_id}"
-        from ..services.line_messages import build_liff_link_flex
-        _reply(reply_token, [build_liff_link_flex(title, desc, url, color)])
+        text = f"{emoji} {title}\n{desc}\n\n👇 แตะลิงก์ด้านล่างเพื่อเปิด\n{url}"
+        _reply(reply_token, [TextMessage(text=text)])
         return
 
     if data.get("action") == "answer":

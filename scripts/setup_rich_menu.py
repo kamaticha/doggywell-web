@@ -53,13 +53,14 @@ BASE_URL = os.getenv("BASE_URL", "https://doggywell-web-production.up.railway.ap
 
 
 def _uri_action(page: str, label: str) -> dict:
-    # Use Railway URL directly (not liff.line.me) — bypasses LINE's
-    # cross-channel LIFF system error. Opens in LINE's in-app browser.
-    # Pages auto-fallback to mock mode if liff.init() fails.
+    """Use our backend's redirect endpoint. The URI opens LINE's in-app
+    browser → hits /open/<page> → gets 302 → follows to LIFF URL → LIFF opens.
+    This single-tap flow works around LINE's cross-channel Rich Menu→LIFF
+    system error."""
     return {
         "type": "uri",
         "label": label,
-        "uri": f"{BASE_URL}/liff/{page}/",
+        "uri": f"{BASE_URL}/open/{page}",
     }
 
 
