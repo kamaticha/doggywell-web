@@ -45,19 +45,20 @@
 
     /* Filter chips with icons */
     .filter-bar {
-      display: grid; grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px; padding: 12px 14px;
+      display: grid; grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 6px; padding: 12px 14px;
       background: white; border-bottom: 1px solid var(--border);
     }
     .fchip {
-      padding: 8px 10px; border-radius: var(--r-full);
+      padding: 8px 6px; border-radius: var(--r-full);
       background: var(--surface-2); border: 1px solid var(--border);
-      font-size: 13px; font-weight: 500; color: var(--text-2);
-      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-      cursor: pointer; transition: all .15s;
+      font-size: 12px; font-weight: 500; color: var(--text-2);
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      cursor: pointer; transition: all .15s; white-space: nowrap;
     }
-    .fchip .ic { width: 14px; height: 14px; stroke: currentColor; stroke-width: 2; fill: none; }
+    .fchip .ic { width: 13px; height: 13px; stroke: currentColor; stroke-width: 2; fill: none; }
     .fchip.active { background: var(--green-soft); border-color: var(--green); color: #047857; font-weight: 600; }
+    .fchip[data-f="fav"] .ic { fill: currentColor; stroke: none; }
 
     .results-head {
       display: flex; justify-content: space-between; align-items: center;
@@ -177,10 +178,13 @@
 <div class="filter-bar">
   <div class="fchip active" data-f="all">ทั้งหมด</div>
   <div class="fchip" data-f="24h">
-    <svg class="ic"><use href="#i-clock"/></svg>เปิด 24 ชม.
+    <svg class="ic"><use href="#i-clock"/></svg>24 ชม.
   </div>
   <div class="fchip" data-f="near">
     <svg class="ic"><use href="#i-pin"/></svg>≤ 2 กม.
+  </div>
+  <div class="fchip" data-f="fav">
+    <svg class="ic"><use href="#i-star"/></svg>รายโปรด
   </div>
 </div>
 
@@ -344,6 +348,7 @@
     let list = allVets.slice();
     if (activeFilter === "24h")  list = list.filter(v => v.is_24h);
     if (activeFilter === "near") list = list.filter(v => (v._dist ?? 99) <= 2);
+    if (activeFilter === "fav")  list = list.filter(v => favs.has(v.id));
     render(list);
   }
 
