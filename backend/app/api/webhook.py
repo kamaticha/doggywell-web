@@ -20,9 +20,12 @@ from linebot.v3.messaging import (
 
 from ..core.config import settings
 from ..db import get_db
-from ..models import Dog, DialogueSession, User
+from ..models import Dog, DialogueSession, User, VetHospital, Assessment
 from ..services import DialogueManager
-from ..services.line_messages import build_quick_reply_message, build_triage_flex
+from ..services.line_messages import (
+    build_quick_reply_message, build_triage_flex,
+    build_vet_carousel, build_kb_carousel, build_dog_list_flex, build_history_carousel,
+)
 from .deps import get_or_create_user
 
 router = APIRouter()
@@ -146,33 +149,24 @@ def _handle_postback(event: PostbackEvent, user: User, db: Session):
         return
 
     if data.get("action") == "open_liff":
-        # Rich Menu tapped → reply with a text message containing the LIFF URL.
-        # LINE auto-converts URLs in chat to clickable links — and the user
-        # confirmed tapping a LIFF URL in chat opens LIFF reliably (unlike
-        # direct Rich Menu URI action which fails on cross-channel LIFF).
+        # Rich Menu tapped → dispatch per-page chat-first handler
         page = data.get("page", "")
-        liff_ids = {
-            "profile":    settings.LIFF_ID_PROFILE,
-            "assessment": settings.LIFF_ID_ASSESSMENT,
-            "history":    settings.LIFF_ID_HISTORY,
-            "kb":         settings.LIFF_ID_KB,
-            "findvet":    settings.LIFF_ID_FINDVET,
-        }
-        page_meta = {
-            "profile":    ("🐕", "โปรไฟล์น้องหมา",   "จัดการข้อมูลน้องหมาของคุณ"),
-            "assessment": ("🩺", "ประเมินอาการ",     "เริ่มประเมินอาการน้องหมา"),
-            "history":    ("📋", "ประวัติการประเมิน", "ดูประวัติที่เคยประเมินไว้"),
-            "kb":         ("📚", "คลังความรู้",      "บทความโรคสุนัขที่ควรรู้"),
-            "findvet":    ("🏥", "หาคลินิก",        "ค้นหาคลินิกสัตว์ใกล้ฉัน"),
-        }
-        liff_id = liff_ids.get(page)
-        if not liff_id:
-            _reply(reply_token, [TextMessage(text="⚠️ หน้าที่เลือกไม่ถูกต้อง")])
+        _handle_rich_menu(page, event, user, db)
+        return
+
+    if data.get("action") == "pick_dog_for_assessment":
+        active = _active_session(db, user)
+        if not active or active.state != "SELECT_DOG":
+            _reply(reply_token, [TextMessage(text="เซสชันหมดอายุ — กด 'ประเมินอาการ' อีกครั้ง")])
             return
-        emoji, title, desc = page_meta.get(page, ("", page, ""))
-        url = f"https://liff.line.me/{liff_id}"
-        text = f"{emoji} {title}\n{desc}\n\n👇 แตะลิงก์ด้านล่างเพื่อเปิด\n{url}"
-        _reply(reply_token, [TextMessage(text=text)])
+        mgr = DialogueManager(db)
+        step = mgr.handle_dog_selection(active, int(data["dog_id"]))
+        _reply(reply_token, _step_to_messages(step))
+        return
+
+    if data.get("action") == "pick_dog_for_history":
+        dog_id = int(data["dog_id"])
+        _send_history_for_dog(event.reply_token, user, dog_id, db)
         return
 
     if data.get("action") == "answer":
@@ -183,3 +177,92 @@ def _handle_postback(event: PostbackEvent, user: User, db: Session):
         mgr = DialogueManager(db)
         step = mgr.handle_answer(active, data["question_code"], data["value"])
         _reply(reply_token, _step_to_messages(step))
+
+
+# ========== Rich Menu dispatcher (chat-first UX) ==========
+def _handle_rich_menu(page: str, event, user: User, db: Session):
+    reply_token = event.reply_token
+
+    if page == "assessment":
+        # Abort any stale session
+        active = _active_session(db, user)
+        if active:
+            active.state = "ABORTED"
+            db.commit()
+        mgr = DialogueManager(db)
+        _, step = mgr.start_with_dog_selection(user.id)
+        _reply(reply_token, _step_to_messages(step))
+        return
+
+    if page == "profile":
+        dogs = db.scalars(select(Dog).where(Dog.user_id == user.id).order_by(Dog.created_at)).all()
+        liff_url = f"https://liff.line.me/{settings.LIFF_ID_PROFILE}"
+        if not dogs:
+            _reply(reply_token, [TextMessage(
+                text=("🐕 ยังไม่มีข้อมูลน้องหมา\n\n"
+                      "แตะลิงก์เพื่อเพิ่มน้องตัวแรก:\n" + liff_url))])
+            return
+        _reply(reply_token, [build_dog_list_flex(dogs, liff_url)])
+        return
+
+    if page == "history":
+        dogs = db.scalars(select(Dog).where(Dog.user_id == user.id).order_by(Dog.created_at)).all()
+        if not dogs:
+            _reply(reply_token, [TextMessage(text="⚠️ ยังไม่มีข้อมูลน้องหมา — เพิ่มน้องก่อนนะคะ")])
+            return
+        if len(dogs) == 1:
+            _send_history_for_dog(reply_token, user, dogs[0].id, db)
+            return
+        # Multiple dogs → quick reply
+        items = []
+        for d in dogs:
+            items.append({
+                "label": d.name[:20],
+                "value": d.id,
+                "question_code": "__history_dog__",   # placeholder
+            })
+        # Build custom postback with pick_dog_for_history
+        from linebot.v3.messaging import QuickReply, QuickReplyItem, PostbackAction
+        qr_items = []
+        for d in dogs:
+            payload = json.dumps({"action": "pick_dog_for_history", "dog_id": d.id}, ensure_ascii=False)
+            qr_items.append(QuickReplyItem(action=PostbackAction(
+                label=d.name[:20], data=payload, display_text=f"ประวัติของ {d.name}",
+            )))
+        _reply(reply_token, [TextMessage(
+            text="📋 ดูประวัติของน้องตัวไหนคะ?",
+            quick_reply=QuickReply(items=qr_items),
+        )])
+        return
+
+    if page == "kb":
+        _reply(reply_token, [build_kb_carousel()])
+        return
+
+    if page == "findvet":
+        vets = db.scalars(select(VetHospital).limit(10)).all()
+        if not vets:
+            _reply(reply_token, [TextMessage(text="ยังไม่มีข้อมูลคลินิกในระบบ")])
+            return
+        _reply(reply_token, [build_vet_carousel(vets)])
+        return
+
+    _reply(reply_token, [TextMessage(text="⚠️ เมนูไม่ถูกต้อง")])
+
+
+def _send_history_for_dog(reply_token: str, user: User, dog_id: int, db: Session):
+    dog = db.get(Dog, dog_id)
+    if not dog or dog.user_id != user.id:
+        _reply(reply_token, [TextMessage(text="⚠️ ไม่พบน้องตัวนี้")])
+        return
+    assessments = db.scalars(
+        select(Assessment)
+        .where(Assessment.user_id == user.id, Assessment.dog_id == dog_id)
+        .order_by(desc(Assessment.created_at))
+        .limit(10)
+    ).all()
+    if not assessments:
+        _reply(reply_token, [TextMessage(text=f"📭 {dog.name} ยังไม่มีประวัติการประเมิน")])
+        return
+    dog_map = {dog.id: dog.name}
+    _reply(reply_token, [build_history_carousel(assessments, dog_map)])
