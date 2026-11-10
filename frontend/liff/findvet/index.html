@@ -10,7 +10,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     :root { --cocoa: #8B6B4A; --cocoa-dark: #6F5235; }
-    body { background: var(--surface-2); padding-bottom: 76px; font-size: 14px; }
+    body { background: var(--surface-2); padding-bottom: calc(86px + env(safe-area-inset-bottom)); font-size: 14px; }
 
     .t-h1    { font-family: var(--font-display); font-weight: 700; font-size: 18px; letter-spacing: -0.2px; }
     .t-sub   { font-size: 12px; opacity: 0.9; }
@@ -23,16 +23,9 @@
       background: linear-gradient(135deg, var(--cocoa) 0%, var(--cocoa-dark) 100%);
       color: white; padding: 18px 20px 22px;
       position: sticky; top: 0; z-index: 20;
-      display: flex; align-items: flex-start; justify-content: space-between;
     }
     .findvet-header h1 { margin: 0; }
     .findvet-header .sub { margin-top: 3px; }
-    .findvet-header .close {
-      background: transparent; border: none; color: white; cursor: pointer;
-      padding: 0; width: 28px; height: 28px; display: inline-flex;
-      align-items: center; justify-content: center;
-    }
-    .findvet-header .close svg { stroke: currentColor; stroke-width: 2; fill: none; }
 
     /* Map */
     #map { height: 220px; z-index: 1; background: #E5EFE4; }
@@ -175,13 +168,8 @@
 </svg>
 
 <div class="findvet-header">
-  <div>
-    <h1 class="t-h1">ค้นหา รพ.สัตว์ใกล้เคียง</h1>
-    <div class="sub t-sub">ในรัศมี 5 กม. จากคุณ</div>
-  </div>
-  <button class="close" id="btn-close" aria-label="ปิด">
-    <svg width="22" height="22"><use href="#i-close"/></svg>
-  </button>
+  <h1 class="t-h1">ค้นหา รพ.สัตว์ใกล้เคียง</h1>
+  <div class="sub t-sub">ในรัศมี 5 กม. จากคุณ</div>
 </div>
 
 <div id="map"></div>
@@ -365,11 +353,6 @@
     activeFilter = c.dataset.f;
     applyFilter();
   });
-
-  $("#btn-close").onclick = () => {
-    if (typeof liff !== "undefined" && liff.isInClient && liff.isInClient()) liff.closeWindow();
-    else history.back();
-  };
 
   $("#loading").innerHTML = Array(3).fill(0).map(() => `
     <div class="vet-card skel-card">
