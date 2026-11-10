@@ -48,9 +48,13 @@ def update_dog(dog_id: int, payload: DogUpdate, user: User = Depends(current_use
 
 @router.delete("/{dog_id}")
 def delete_dog(dog_id: int, user: User = Depends(current_user_from_header), db: Session = Depends(get_db)):
+    from ..models import DialogueSession, Assessment
     dog = db.get(Dog, dog_id)
     if not dog or dog.user_id != user.id:
         raise HTTPException(404, "Dog not found")
+    # Manually cascade: delete sessions + assessments referencing this dog first
+    db.query(Assessment).filter(Assessment.dog_id == dog_id).delete(synchronize_session=False)
+    db.query(DialogueSession).filter(DialogueSession.dog_id == dog_id).delete(synchronize_session=False)
     db.delete(dog)
     db.commit()
     return {"ok": True}

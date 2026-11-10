@@ -14,7 +14,9 @@ class DialogueSession(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
-    dog_id: Mapped[int | None] = mapped_column(ForeignKey("dogs.id"), nullable=True)
+    dog_id: Mapped[int | None] = mapped_column(
+        ForeignKey("dogs.id", ondelete="CASCADE"), nullable=True
+    )
 
     state: Mapped[str] = mapped_column(String(32), default="AWAIT_DOG")
     candidate_rules: Mapped[list] = mapped_column(JSON, default=list)   # rule codes being considered

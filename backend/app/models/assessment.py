@@ -10,8 +10,12 @@ class Assessment(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
-    dog_id: Mapped[int] = mapped_column(ForeignKey("dogs.id"), index=True)
-    session_id: Mapped[int | None] = mapped_column(ForeignKey("dialogue_sessions.id"), nullable=True)
+    dog_id: Mapped[int] = mapped_column(
+        ForeignKey("dogs.id", ondelete="CASCADE"), index=True
+    )
+    session_id: Mapped[int | None] = mapped_column(
+        ForeignKey("dialogue_sessions.id", ondelete="SET NULL"), nullable=True
+    )
 
     initial_text: Mapped[str] = mapped_column(Text)                 # ข้อความแรกจากเจ้าของ
     extracted_symptoms: Mapped[list] = mapped_column(JSON, default=list)
