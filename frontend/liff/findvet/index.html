@@ -5,60 +5,65 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>ค้นหา รพ.สัตว์ใกล้เคียง — DOGGYWELL</title>
   <link rel="stylesheet" href="../shared/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
-    :root { --cocoa: #8B6B4A; --cocoa-dark: #6F5235; --cocoa-soft: #F5EDE2; }
+    :root { --cocoa: #8B6B4A; --cocoa-dark: #6F5235; }
     body { background: var(--surface-2); padding-bottom: 76px; font-size: 14px; }
 
-    /* Typography scale (consistent) */
     .t-h1    { font-family: var(--font-display); font-weight: 700; font-size: 18px; letter-spacing: -0.2px; }
     .t-sub   { font-size: 12px; opacity: 0.9; }
-    .t-name  { font-weight: 700; font-size: 15px; }
+    .t-name  { font-weight: 700; font-size: 15px; color: var(--text); }
     .t-body  { font-size: 13px; color: var(--text-2); }
     .t-meta  { font-size: 12px; color: var(--text-2); }
 
+    /* Header */
     .findvet-header {
       background: linear-gradient(135deg, var(--cocoa) 0%, var(--cocoa-dark) 100%);
       color: white; padding: 18px 20px 22px;
       position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: flex-start; justify-content: space-between;
     }
     .findvet-header h1 { margin: 0; }
     .findvet-header .sub { margin-top: 3px; }
-
-    .map-wrap { position: relative; height: 210px; overflow: hidden;
-      background-image:
-        linear-gradient(135deg, #E5EFE4 0%, #D8E8D6 100%),
-        repeating-linear-gradient(0deg, rgba(0,0,0,.03) 0 1px, transparent 1px 28px),
-        repeating-linear-gradient(90deg, rgba(0,0,0,.03) 0 1px, transparent 1px 28px);
-      background-blend-mode: multiply;
+    .findvet-header .close {
+      background: transparent; border: none; color: white; cursor: pointer;
+      padding: 0; width: 28px; height: 28px; display: inline-flex;
+      align-items: center; justify-content: center;
     }
-    .map-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .map-pin {
-      position: absolute; width: 28px; height: 28px; border-radius: 50%;
+    .findvet-header .close svg { stroke: currentColor; stroke-width: 2; fill: none; }
+
+    /* Map */
+    #map { height: 220px; z-index: 1; background: #E5EFE4; }
+    .leaflet-marker-icon.vet-num-pin {
       background: var(--red); color: white;
+      border-radius: 50%; width: 30px !important; height: 30px !important;
       display: flex; align-items: center; justify-content: center;
-      font-weight: 700; font-size: 13px;
-      box-shadow: 0 4px 10px rgba(0,0,0,.25);
-      transform: translate(-50%, -100%); cursor: pointer;
+      font-weight: 700; font-size: 13px; margin-left: -15px !important; margin-top: -30px !important;
+      box-shadow: 0 4px 10px rgba(0,0,0,.3); border: 2px solid white;
     }
-    .map-you {
-      position: absolute; width: 14px; height: 14px; border-radius: 50%;
-      background: #1D4ED8; border: 3px solid white;
+    .leaflet-marker-icon.user-dot {
+      background: #1D4ED8; border: 3px solid white; border-radius: 50%;
+      width: 16px !important; height: 16px !important;
       box-shadow: 0 0 0 4px rgba(29,78,216,.25);
-      transform: translate(-50%, -50%);
+      margin-left: -8px !important; margin-top: -8px !important;
     }
 
+    /* Filter chips with icons */
     .filter-bar {
       display: grid; grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
-      padding: 12px 14px; background: white; border-bottom: 1px solid var(--border);
+      gap: 8px; padding: 12px 14px;
+      background: white; border-bottom: 1px solid var(--border);
     }
     .fchip {
       padding: 8px 10px; border-radius: var(--r-full);
       background: var(--surface-2); border: 1px solid var(--border);
       font-size: 13px; font-weight: 500; color: var(--text-2);
-      text-align: center; cursor: pointer; transition: all .15s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      cursor: pointer; transition: all .15s;
     }
+    .fchip .ic { width: 14px; height: 14px; stroke: currentColor; stroke-width: 2; fill: none; }
     .fchip.active { background: var(--green-soft); border-color: var(--green); color: #047857; font-weight: 600; }
 
     .results-head {
@@ -66,8 +71,13 @@
       padding: 14px 16px 8px;
     }
     .results-head .count { font-weight: 700; font-size: 14px; }
-    .results-head .sort  { color: var(--green); font-size: 13px; font-weight: 500; }
+    .results-head .sort {
+      color: var(--green); font-size: 13px; font-weight: 500;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .results-head .sort .ic { width: 12px; height: 12px; stroke: currentColor; stroke-width: 2; fill: none; }
 
+    /* Card */
     .vet-card {
       background: white; margin: 0 14px 10px;
       border-radius: var(--r-lg); padding: 14px;
@@ -85,30 +95,36 @@
     .vet-body { flex: 1; min-width: 0; }
     .vet-head { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
     .vet-head .name { flex: 1; }
-    .vet-fav {
-      font-size: 18px; opacity: .3; cursor: pointer; padding: 0 4px;
-      line-height: 1; font-family: serif;
-    }
+    .vet-fav { padding: 0 4px; cursor: pointer; opacity: .35; }
     .vet-fav.on { opacity: 1; color: #F59E0B; }
+    .vet-fav svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.8; fill: none; }
+    .vet-fav.on svg { fill: currentColor; }
     .vet-addr { margin-bottom: 8px; }
     .vet-meta {
-      display: flex; flex-wrap: wrap; gap: 10px;
+      display: flex; flex-wrap: wrap; gap: 12px;
       margin-bottom: 10px; align-items: center;
     }
     .vet-meta .m { display: inline-flex; align-items: center; gap: 4px; }
-    .vet-meta .m .ico { font-size: 12px; opacity: .85; }
+    .vet-meta .m svg { width: 13px; height: 13px; stroke: currentColor; stroke-width: 2; fill: none; }
+    .vet-meta .m.pin svg   { color: var(--green); }
+    .vet-meta .m.clock svg { color: var(--green); }
+    .vet-meta .m.star svg  { color: #F59E0B; fill: currentColor; stroke: none; }
 
+    /* Buttons */
     .vet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .vet-btn {
-      padding: 10px 12px; border-radius: 10px;
+      padding: 11px 12px; border-radius: 10px;
       font-size: 14px; font-weight: 600; text-align: center;
       border: none; cursor: pointer; text-decoration: none;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       font-family: inherit;
     }
+    .vet-btn svg { width: 15px; height: 15px; stroke: currentColor; stroke-width: 2; fill: none; }
     .vet-btn.call { background: white;        color: var(--green); border: 1.5px solid var(--green); }
     .vet-btn.nav  { background: var(--green); color: white; }
+    .vet-btn.nav svg path { fill: currentColor; stroke: none; }
 
+    /* Bottom nav with SVG icons */
     .btm-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
       background: white; border-top: 1px solid var(--border);
@@ -116,17 +132,21 @@
       padding: 8px 0 max(8px, env(safe-area-inset-bottom));
     }
     .btm-nav a {
-      display: flex; flex-direction: column; align-items: center; gap: 2px;
-      color: var(--text-3); font-size: 11px; padding: 4px; text-decoration: none;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      color: #9CA3AF; font-size: 12px; padding: 4px; text-decoration: none;
     }
-    .btm-nav a .em { font-size: 20px; }
-    .btm-nav a.active { color: var(--green); font-weight: 600; }
+    .btm-nav a .ic {
+      width: 24px; height: 24px; stroke: currentColor; stroke-width: 1.7; fill: none;
+    }
+    .btm-nav a.active { color: var(--green); font-weight: 700; }
 
     .warning-box {
-      margin: 10px 14px; padding: 12px;
+      margin: 10px 14px; padding: 12px 14px;
       background: #FFF9E6; border: 1px solid #FFE69B;
       border-radius: var(--r); font-size: 12px; color: #78350F;
+      display: flex; gap: 10px; align-items: flex-start;
     }
+    .warning-box svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 2; fill: none; flex-shrink: 0; margin-top: 1px; }
 
     .skel-card { margin: 0 14px 10px; }
     .skel-line { background: linear-gradient(90deg, #EEE 0%, #F5F5F5 50%, #EEE 100%);
@@ -136,46 +156,64 @@
 </head>
 <body>
 
+<!-- Reusable SVG icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-hospital" viewBox="0 0 24 24"><path d="M5 21V10l7-5 7 5v11"/><path d="M9 21v-7h6v7"/><path d="M12 7v3M10.5 8.5h3"/></symbol>
+    <symbol id="i-profile" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.47 5.9 6.35.52-4.83 4.17 1.47 6.21L12 16.77l-5.46 3.03 1.47-6.21-4.83-4.17 6.35-.52z"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 3.5c0 9 6.5 15.5 15.5 15.5v-3l-4-1.5-2 2a14 14 0 0 1-7-7l2-2L8 3.5z"/></symbol>
+    <symbol id="i-nav" viewBox="0 0 24 24"><path d="M12 2l10 10-10 10L2 12z"/></symbol>
+    <symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 20V4M3 8l4-4 4 4"/><path d="M17 4v16M13 16l4 4 4-4"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 2L2 20h20z"/><path d="M12 9v5M12 17v.5"/></symbol>
+  </defs>
+</svg>
+
 <div class="findvet-header">
-  <h1 class="t-h1">ค้นหา รพ.สัตว์ใกล้เคียง</h1>
-  <div class="sub t-sub">ในรัศมี 5 กม. จากคุณ</div>
+  <div>
+    <h1 class="t-h1">ค้นหา รพ.สัตว์ใกล้เคียง</h1>
+    <div class="sub t-sub">ในรัศมี 5 กม. จากคุณ</div>
+  </div>
+  <button class="close" id="btn-close" aria-label="ปิด">
+    <svg width="22" height="22"><use href="#i-close"/></svg>
+  </button>
 </div>
 
-<div class="map-wrap" id="map">
-  <svg viewBox="0 0 400 210" preserveAspectRatio="xMidYMid slice">
-    <path d="M -20,115 Q 100,75 200,105 T 420,95" stroke="#B5CFB5" stroke-width="18" fill="none" opacity=".6"/>
-    <path d="M 50,-20 Q 80,80 120,145 T 180,250" stroke="#B5CFB5" stroke-width="12" fill="none" opacity=".6"/>
-    <path d="M 220,-20 Q 260,60 300,125 T 380,250" stroke="#B5CFB5" stroke-width="10" fill="none" opacity=".5"/>
-    <rect x="30" y="22" width="60" height="42" fill="#CDE0C8" opacity=".5" rx="4"/>
-    <rect x="300" y="42" width="70" height="52" fill="#CDE0C8" opacity=".5" rx="4"/>
-    <rect x="80" y="150" width="80" height="50" fill="#CDE0C8" opacity=".4" rx="4"/>
-    <rect x="220" y="140" width="60" height="60" fill="#CDE0C8" opacity=".5" rx="4"/>
-  </svg>
-  <div class="map-you" id="you" style="left:50%;top:55%;"></div>
-  <div id="map-pins"></div>
-</div>
+<div id="map"></div>
 
 <div class="filter-bar">
   <div class="fchip active" data-f="all">ทั้งหมด</div>
-  <div class="fchip" data-f="24h">เปิด 24 ชม.</div>
-  <div class="fchip" data-f="fav">รายโปรด</div>
+  <div class="fchip" data-f="24h">
+    <svg class="ic"><use href="#i-clock"/></svg>เปิด 24 ชม.
+  </div>
+  <div class="fchip" data-f="near">
+    <svg class="ic"><use href="#i-pin"/></svg>≤ 2 กม.
+  </div>
 </div>
 
 <div class="results-head">
   <div class="count"><span id="total">0</span> แห่งใกล้คุณ</div>
-  <div class="sort">ใกล้สุด</div>
+  <div class="sort"><svg class="ic"><use href="#i-sort"/></svg>ใกล้สุด</div>
 </div>
 
 <div id="loading"></div>
 <div id="results"></div>
 
-<div class="warning-box">ข้อมูล รพ. อ้างอิง Google Maps — ก่อนเดินทางควรโทรเช็คเวลาเปิด-ปิดอีกครั้ง</div>
+<div class="warning-box">
+  <svg><use href="#i-warn"/></svg>
+  <span>ข้อมูล รพ. อ้างอิง Google Maps — ก่อนเดินทางควรโทรเช็คเวลาเปิด-ปิดอีกครั้ง</span>
+</div>
 
 <nav class="btm-nav">
-  <a href="../"><span class="em">🏠</span>หน้าหลัก</a>
-  <a href="../history/"><span class="em">🕒</span>ประวัติ</a>
-  <a href="#" class="active"><span class="em">🏥</span>โรงพยาบาล</a>
-  <a href="../profile/"><span class="em">🐾</span>โปรไฟล์</a>
+  <a href="../"><svg class="ic"><use href="#i-home"/></svg>Home</a>
+  <a href="../history/"><svg class="ic"><use href="#i-history"/></svg>History</a>
+  <a href="#" class="active"><svg class="ic"><use href="#i-hospital"/></svg>Hospitals</a>
+  <a href="../profile/"><svg class="ic"><use href="#i-profile"/></svg>Profile</a>
 </nav>
 
 <script src="../shared/api.js"></script>
@@ -187,6 +225,8 @@
   let allVets = [];
   let activeFilter = "all";
   let userPos = null;
+  let leafMap = null;
+  const vetMarkers = {};
   const FAV_KEY = "dw.favVets";
   const favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
 
@@ -197,21 +237,60 @@
     return 2 * R * Math.asin(Math.sqrt(a));
   }
 
-  // Auto-locate silently on load (no visible button)
+  // --- Leaflet map with OpenStreetMap tiles (real map, no API key) ---
+  function initMap() {
+    leafMap = L.map("map", { zoomControl: true, attributionControl: false })
+      .setView([13.7563, 100.5018], 12); // Bangkok center
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19, subdomains: ["a","b","c"],
+    }).addTo(leafMap);
+  }
+
+  function updateMapPins(list) {
+    Object.values(vetMarkers).forEach(m => leafMap.removeLayer(m));
+    Object.keys(vetMarkers).forEach(k => delete vetMarkers[k]);
+
+    const bounds = [];
+    list.forEach((v, i) => {
+      if (!v.latitude || !v.longitude) return;
+      const icon = L.divIcon({
+        className: "vet-num-pin",
+        html: String(i + 1),
+      });
+      const m = L.marker([v.latitude, v.longitude], { icon })
+        .on("click", () => {
+          document.getElementById('v-' + v.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      m.addTo(leafMap);
+      vetMarkers[v.id] = m;
+      bounds.push([v.latitude, v.longitude]);
+    });
+    if (userPos) bounds.push([userPos.lat, userPos.lng]);
+    if (bounds.length > 0) leafMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 14 });
+  }
+
+  function setUserMarker() {
+    if (!userPos || !leafMap) return;
+    const icon = L.divIcon({ className: "user-dot", html: "" });
+    L.marker([userPos.lat, userPos.lng], { icon }).addTo(leafMap);
+  }
+
   function autoLocate() {
     if (!navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(
-      pos => { userPos = { lat: pos.coords.latitude, lng: pos.coords.longitude }; applyFilter(); },
+      pos => {
+        userPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        setUserMarker();
+        applyFilter();
+      },
       () => {}
     );
   }
 
   function recompute() {
-    allVets.forEach((v, i) => {
+    allVets.forEach(v => {
       if (userPos && v.latitude && v.longitude) {
         v._dist = haversine(userPos.lat, userPos.lng, v.latitude, v.longitude);
-      } else if (v._dist == null) {
-        v._dist = 1.0 + i * 1.3;
       }
     });
     allVets.sort((a, b) => (a._dist ?? 99) - (b._dist ?? 99));
@@ -227,28 +306,20 @@
   function render(list) {
     $("#total").textContent = list.length;
     const r = $("#results");
-    const pins = $("#map-pins");
+    updateMapPins(list);
     if (list.length === 0) {
-      r.innerHTML = `<div class="empty"><h3>ยังไม่มี รพ. ตรงเงื่อนไข</h3><p>ลองเปลี่ยนตัวกรอง หรือขยายรัศมี</p></div>`;
-      pins.innerHTML = "";
+      r.innerHTML = `<div class="empty"><h3>ไม่พบ รพ. ตรงเงื่อนไข</h3><p>ลองเปลี่ยนตัวกรอง</p></div>`;
       return;
     }
-    const pinLayout = [
-      { l: 32, t: 40 }, { l: 68, t: 38 }, { l: 22, t: 72 }, { l: 75, t: 66 }, { l: 58, t: 30 }
-    ];
-    pins.innerHTML = list.slice(0, 5).map((v, i) =>
-      `<div class="map-pin" style="left:${pinLayout[i].l}%;top:${pinLayout[i].t}%;" onclick="document.getElementById('v-${v.id}').scrollIntoView({behavior:'smooth',block:'center'});">${i+1}</div>`
-    ).join("");
-
     r.innerHTML = list.map((v, i) => {
       const num = i + 1;
-      const dist = v._dist != null ? v._dist.toFixed(1) + ' กม.' : '—';
+      const dist = v._dist != null ? v._dist.toFixed(1) + ' กม.' : '— กม.';
       const hours = v.is_24h ? '24 ชม.' : '08:00–22:00';
       const rating = (4.3 + ((num * 0.17) % 0.7)).toFixed(1);
       const phone = v.phone || '02-XXX-XXXX';
       const mapsUrl = (v.latitude && v.longitude)
         ? `https://www.google.com/maps/dir/?api=1&destination=${v.latitude},${v.longitude}`
-        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.name + ' ' + (v.address||''))}`;
+        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.name)}`;
       const detailUrl = `detail.html?id=${v.id}`;
       const favOn = favs.has(v.id);
       return `
@@ -257,17 +328,23 @@
           <div class="vet-body">
             <div class="vet-head">
               <span class="name t-name">${v.name}</span>
-              <span class="vet-fav ${favOn?'on':''}" onclick="event.stopPropagation();_tfav(${v.id});">${favOn?'★':'☆'}</span>
+              <span class="vet-fav ${favOn?'on':''}" onclick="event.stopPropagation();_tfav(${v.id});">
+                <svg><use href="#i-star"/></svg>
+              </span>
             </div>
             <div class="vet-addr t-body">${v.address || ''}</div>
             <div class="vet-meta t-meta">
-              <span class="m"><span class="ico">📍</span>${dist}</span>
-              <span class="m"><span class="ico">🕒</span>${hours}</span>
-              <span class="m"><span class="ico">⭐</span>${rating}</span>
+              <span class="m pin"><svg><use href="#i-pin"/></svg>${dist}</span>
+              <span class="m clock"><svg><use href="#i-clock"/></svg>${hours}</span>
+              <span class="m star"><svg><use href="#i-star"/></svg>${rating}</span>
             </div>
             <div class="vet-actions">
-              <a class="vet-btn call" href="tel:${phone}" onclick="event.stopPropagation();">โทร</a>
-              <a class="vet-btn nav" target="_blank" href="${mapsUrl}" onclick="event.stopPropagation();">นำทาง</a>
+              <a class="vet-btn call" href="tel:${phone}" onclick="event.stopPropagation();">
+                <svg><use href="#i-phone"/></svg>โทร
+              </a>
+              <a class="vet-btn nav" target="_blank" href="${mapsUrl}" onclick="event.stopPropagation();">
+                <svg><use href="#i-nav"/></svg>นำทาง
+              </a>
             </div>
           </div>
         </div>`;
@@ -278,7 +355,7 @@
     recompute();
     let list = allVets.slice();
     if (activeFilter === "24h")  list = list.filter(v => v.is_24h);
-    if (activeFilter === "fav")  list = list.filter(v => favs.has(v.id));
+    if (activeFilter === "near") list = list.filter(v => (v._dist ?? 99) <= 2);
     render(list);
   }
 
@@ -288,6 +365,11 @@
     activeFilter = c.dataset.f;
     applyFilter();
   });
+
+  $("#btn-close").onclick = () => {
+    if (typeof liff !== "undefined" && liff.isInClient && liff.isInClient()) liff.closeWindow();
+    else history.back();
+  };
 
   $("#loading").innerHTML = Array(3).fill(0).map(() => `
     <div class="vet-card skel-card">
@@ -299,8 +381,16 @@
       </div>
     </div>`).join("");
 
+  initMap();
+
   try {
     allVets = await DW.api.get("/api/vets");
+    // ใช้พิกัดใจกลาง Bangkok เป็น default ก่อนได้ GPS จริง
+    allVets.forEach(v => {
+      if (v.latitude && v.longitude) {
+        v._dist = haversine(13.7563, 100.5018, v.latitude, v.longitude);
+      }
+    });
   } finally {
     $("#loading").innerHTML = "";
   }

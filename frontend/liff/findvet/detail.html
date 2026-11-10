@@ -7,8 +7,8 @@
   <link rel="stylesheet" href="../shared/style.css">
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <style>
-    :root { --cocoa: #8B6B4A; --cocoa-dark: #6F5235; --cocoa-soft: #F5EDE2; }
-    body { background: var(--surface-2); padding-bottom: 76px; font-size: 14px; }
+    :root { --cocoa: #8B6B4A; --cocoa-dark: #6F5235; }
+    body { background: var(--surface); padding-bottom: 76px; font-size: 14px; }
 
     .d-header {
       background: linear-gradient(135deg, var(--cocoa), var(--cocoa-dark));
@@ -18,72 +18,69 @@
     }
     .d-header .back {
       background: transparent; border: none; color: white;
-      font-size: 22px; cursor: pointer; padding: 4px 8px;
-      font-family: inherit; line-height: 1;
+      padding: 4px; cursor: pointer; display: inline-flex;
     }
+    .d-header .back svg { width: 24px; height: 24px; stroke: currentColor; stroke-width: 2.2; fill: none; }
     .d-header h1 {
       margin: 0; font-family: var(--font-display); font-weight: 700;
       font-size: 17px; flex: 1;
     }
-    .d-header .fav {
-      font-size: 22px; opacity: .6; cursor: pointer;
-      padding: 4px 8px; font-family: serif; line-height: 1;
-    }
+    .d-header .fav { padding: 4px 8px; cursor: pointer; opacity: .55; }
+    .d-header .fav svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 1.8; fill: none; }
     .d-header .fav.on { opacity: 1; color: #FFD166; }
+    .d-header .fav.on svg { fill: currentColor; }
 
-    main { padding: 16px; max-width: 480px; margin: 0 auto; }
+    main { padding: 18px 16px 24px; max-width: 480px; margin: 0 auto; }
 
-    .d-title {
-      font-family: var(--font-display); font-weight: 700;
-      font-size: 22px; margin: 0 0 6px;
-    }
-    .d-addr  { color: var(--text-2); font-size: 13px; margin-bottom: 14px; }
+    .d-title { font-family: var(--font-display); font-weight: 700; font-size: 22px; margin: 0 0 6px; }
+    .d-addr  { color: var(--text-2); font-size: 14px; line-height: 1.5; margin-bottom: 16px; }
 
     .d-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
     .mpill {
       padding: 6px 12px; border-radius: var(--r-full);
       font-size: 12px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 5px;
     }
+    .mpill svg { width: 13px; height: 13px; stroke: currentColor; stroke-width: 2; fill: none; }
     .mpill.ok   { background: var(--green-soft); color: #047857; }
     .mpill.dist { background: var(--red-soft);   color: #B91C1C; }
     .mpill.star { background: #FEF3C7;           color: #B45309; }
+    .mpill.star svg { fill: currentColor; stroke: none; }
 
-    /* symmetric 2-button row, equal padding & size */
-    .d-actions {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 22px;
-    }
+    .d-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 22px; }
     .d-actions a {
       padding: 13px 10px; border-radius: var(--r);
       font-weight: 700; text-align: center; text-decoration: none;
-      font-size: 14px;
-      display: flex; align-items: center; justify-content: center;
-      font-family: inherit; line-height: 1.2;
+      font-size: 14px; font-family: inherit;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      line-height: 1.2;
     }
-    .d-actions .call { background: white;         color: var(--green); border: 1.5px solid var(--green); }
-    .d-actions .nav  { background: var(--green);  color: white; }
+    .d-actions a svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2; fill: none; }
+    .d-actions .call { background: white;        color: var(--green); border: 1.5px solid var(--green); }
+    .d-actions .nav  { background: var(--green); color: white; }
+    .d-actions .nav svg { fill: currentColor; stroke: none; }
 
-    .d-sec-title {
-      font-family: var(--font-display); font-weight: 700;
-      font-size: 15px; margin: 10px 0 8px;
-    }
+    .d-sec-title { font-family: var(--font-display); font-weight: 700; font-size: 15px; margin: 10px 0 10px; }
+
     .d-info-row {
-      display: flex; gap: 10px; padding: 11px 0;
+      display: flex; gap: 12px; padding: 12px 0;
       border-bottom: 1px solid var(--divider);
-      font-size: 13px;
+      font-size: 14px;
     }
     .d-info-row:last-child { border-bottom: none; }
-    .d-info-row .label {
-      color: var(--text-3); min-width: 90px; flex-shrink: 0;
+    .d-info-row .ic {
+      width: 20px; height: 20px; flex-shrink: 0; color: var(--text-3);
+      stroke: currentColor; stroke-width: 1.8; fill: none; margin-top: 1px;
     }
-    .d-info-row .val { color: var(--text); }
+    .d-info-row .txt { flex: 1; min-width: 0; }
+    .d-info-row .label { color: var(--text-3); margin-right: 6px; }
 
     .warning-box {
-      padding: 14px; background: #FFF9E6;
-      border: 1px solid #FFE69B;
-      border-radius: var(--r);
-      font-size: 12px; color: #78350F;
-      margin-top: 18px;
+      padding: 14px; background: #FFF9E6; border: 1px solid #FFE69B;
+      border-radius: var(--r); font-size: 13px; color: #78350F;
+      margin-top: 18px; display: flex; gap: 10px;
     }
+    .warning-box svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 2; fill: none; flex-shrink: 0; margin-top: 1px; }
 
     .btm-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
@@ -92,19 +89,40 @@
       padding: 8px 0 max(8px, env(safe-area-inset-bottom));
     }
     .btm-nav a {
-      display: flex; flex-direction: column; align-items: center; gap: 2px;
-      color: var(--text-3); font-size: 11px; padding: 4px; text-decoration: none;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      color: #9CA3AF; font-size: 12px; padding: 4px; text-decoration: none;
     }
-    .btm-nav a .em { font-size: 20px; }
-    .btm-nav a.active { color: var(--green); font-weight: 600; }
+    .btm-nav a .ic {
+      width: 24px; height: 24px; stroke: currentColor; stroke-width: 1.7; fill: none;
+    }
+    .btm-nav a.active { color: var(--green); font-weight: 700; }
   </style>
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-hospital" viewBox="0 0 24 24"><path d="M5 21V10l7-5 7 5v11"/><path d="M9 21v-7h6v7"/><path d="M12 7v3M10.5 8.5h3"/></symbol>
+    <symbol id="i-profile" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.47 5.9 6.35.52-4.83 4.17 1.47 6.21L12 16.77l-5.46 3.03 1.47-6.21-4.83-4.17 6.35-.52z"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 3.5c0 9 6.5 15.5 15.5 15.5v-3l-4-1.5-2 2a14 14 0 0 1-7-7l2-2L8 3.5z"/></symbol>
+    <symbol id="i-nav" viewBox="0 0 24 24"><path d="M12 2l10 10-10 10L2 12z"/></symbol>
+    <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 15h14v-3l-2-5H7l-2 5v3z"/><circle cx="8" cy="15" r="1.5"/><circle cx="16" cy="15" r="1.5"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></symbol>
+    <symbol id="i-service" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 8v8M8 12h8"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 2L2 20h20z"/><path d="M12 9v5M12 17v.5"/></symbol>
+  </defs>
+</svg>
+
 <div class="d-header">
-  <button class="back" onclick="history.back()">‹</button>
+  <button class="back" onclick="history.back()" aria-label="กลับ"><svg><use href="#i-back"/></svg></button>
   <h1>รายละเอียดโรงพยาบาล</h1>
-  <span class="fav" id="fav">☆</span>
+  <span class="fav" id="fav"><svg><use href="#i-star"/></svg></span>
 </div>
 
 <main>
@@ -112,10 +130,10 @@
 </main>
 
 <nav class="btm-nav">
-  <a href="../"><span class="em">🏠</span>หน้าหลัก</a>
-  <a href="../history/"><span class="em">🕒</span>ประวัติ</a>
-  <a href="./" class="active"><span class="em">🏥</span>โรงพยาบาล</a>
-  <a href="../profile/"><span class="em">🐾</span>โปรไฟล์</a>
+  <a href="../"><svg class="ic"><use href="#i-home"/></svg>Home</a>
+  <a href="../history/"><svg class="ic"><use href="#i-history"/></svg>History</a>
+  <a href="./" class="active"><svg class="ic"><use href="#i-hospital"/></svg>Hospitals</a>
+  <a href="../profile/"><svg class="ic"><use href="#i-profile"/></svg>Profile</a>
 </nav>
 
 <script src="../shared/api.js"></script>
@@ -129,10 +147,7 @@
   const FAV_KEY = "dw.favVets";
   const favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
   const favEl = $("#fav");
-  function updFav() {
-    favEl.className = "fav" + (favs.has(id) ? " on" : "");
-    favEl.textContent = favs.has(id) ? "★" : "☆";
-  }
+  function updFav() { favEl.className = "fav" + (favs.has(id) ? " on" : ""); }
   updFav();
   favEl.onclick = () => {
     if (favs.has(id)) favs.delete(id); else favs.add(id);
@@ -144,36 +159,57 @@
   const v = vets.find(x => x.id === id);
   if (!v) { $("#content").innerHTML = "<p>ไม่พบข้อมูล รพ.</p>"; return; }
 
+  // Compute real distance if GPS available
+  let dist = null;
+  try {
+    await new Promise((resolve) => {
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          if (v.latitude && v.longitude) {
+            const R = 6371, rad = Math.PI / 180;
+            const dLat = (v.latitude - pos.coords.latitude) * rad;
+            const dLng = (v.longitude - pos.coords.longitude) * rad;
+            const a = Math.sin(dLat/2)**2 + Math.cos(pos.coords.latitude*rad)*Math.cos(v.latitude*rad)*Math.sin(dLng/2)**2;
+            dist = 2 * R * Math.asin(Math.sqrt(a));
+          }
+          resolve();
+        },
+        () => resolve(),
+        { timeout: 2500 }
+      );
+    });
+  } catch {}
+
   const phone = v.phone || '02-XXX-XXXX';
   const mapsUrl = (v.latitude && v.longitude)
     ? `https://www.google.com/maps/dir/?api=1&destination=${v.latitude},${v.longitude}`
     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.name + ' ' + (v.address||''))}`;
   const rating = (4.3 + ((id * 0.17) % 0.7)).toFixed(1);
-  const dist  = (1.2 + (id * 0.3) % 3).toFixed(1);
+  const distStr = dist != null ? dist.toFixed(1) + ' กม.' : 'ไม่ทราบระยะ';
 
   $("#content").classList.remove("loading");
   $("#content").innerHTML = `
     <h2 class="d-title">${v.name}</h2>
-    <div class="d-addr">${v.address || ''}${v.district ? ' · ' + v.district : ''}${v.province ? ' · ' + v.province : ''}</div>
+    <div class="d-addr">${v.address || ''}${v.district ? ' ' + v.district : ''}${v.province ? ' ' + v.province : ''}</div>
     <div class="d-meta">
-      <span class="mpill ok">${v.is_24h ? 'เปิด 24 ชม.' : '08:00–22:00'}</span>
-      <span class="mpill dist">${dist} กม.</span>
-      <span class="mpill star">${rating} (1.2k รีวิว)</span>
+      <span class="mpill ok"><svg><use href="#i-clock"/></svg>${v.is_24h ? 'เปิด 24 ชม.' : '08:00–22:00'}</span>
+      <span class="mpill dist"><svg><use href="#i-pin"/></svg>${distStr}</span>
+      <span class="mpill star"><svg><use href="#i-star"/></svg>${rating} (1.2k รีวิว)</span>
     </div>
     <div class="d-actions">
-      <a class="call" href="tel:${phone}">โทร ${phone}</a>
-      <a class="nav"  target="_blank" href="${mapsUrl}">เปิดใน Google Maps</a>
+      <a class="call" href="tel:${phone}"><svg><use href="#i-phone"/></svg>โทร ${phone}</a>
+      <a class="nav"  target="_blank" href="${mapsUrl}"><svg><use href="#i-nav"/></svg>เปิดใน Google Maps</a>
     </div>
 
     <div class="d-sec-title">ข้อมูลทั่วไป</div>
-    <div class="d-info-row"><span class="label">เวลาทำการ</span><span class="val">${v.is_24h ? '24 ชั่วโมง ทุกวัน' : 'จ–ศ 08:00–22:00 · ส–อา 09:00–20:00'}</span></div>
-    <div class="d-info-row"><span class="label">ที่จอดรถ</span><span class="val">มี (ฟรี)</span></div>
-    <div class="d-info-row"><span class="label">การชำระเงิน</span><span class="val">เงินสด · บัตรเครดิต · QR</span></div>
-    <div class="d-info-row"><span class="label">บริการ</span><span class="val">รักษาทั่วไป${v.accepts_emergency?' · ฉุกเฉิน':''} · ผ่าตัด · X-ray · Lab</span></div>
-    <div class="d-info-row"><span class="label">เบอร์โทร</span><span class="val">${phone}</span></div>
+    <div class="d-info-row"><svg class="ic"><use href="#i-clock"/></svg><div class="txt"><span class="label">เวลาทำการ:</span>${v.is_24h ? '24 ชั่วโมง ทุกวัน' : 'จ-ศ 08:00-22:00 · ส-อา 09:00-20:00'}</div></div>
+    <div class="d-info-row"><svg class="ic"><use href="#i-car"/></svg><div class="txt"><span class="label">ที่จอดรถ:</span>มี (ฟรี)</div></div>
+    <div class="d-info-row"><svg class="ic"><use href="#i-card"/></svg><div class="txt"><span class="label">การชำระเงิน:</span>เงินสด, บัตรเครดิต, QR</div></div>
+    <div class="d-info-row"><svg class="ic"><use href="#i-service"/></svg><div class="txt"><span class="label">บริการ:</span>รักษาทั่วไป${v.accepts_emergency?' · ฉุกเฉิน':''} · ผ่าตัด · X-ray · Lab</div></div>
 
     <div class="warning-box">
-      ข้อมูล รพ. ดึงจาก Google Maps ตรวจล่าสุดเกิน 2 ชั่วโมงแล้ว ก่อนเดินทางควรโทรเช็คอีกครั้ง
+      <svg><use href="#i-warn"/></svg>
+      <span>ข้อมูล รพ. ดึงจาก Google Maps ตรวจล่าสุดเกิน 2 ชั่วโมงแล้ว ก่อนเดินทางควรโทรเช็คอีกครั้ง</span>
     </div>
   `;
 })();
