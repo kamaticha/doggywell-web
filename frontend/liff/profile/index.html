@@ -101,7 +101,7 @@
     .empty-state p { margin: 0; color: var(--text-3); font-size: 13px; }
 
     /* ---- Form view (matches mockup) ---- */
-    main.form-view { padding: 20px 20px 24px; background: white; min-height: calc(100vh - 68px); }
+    main.form-view { padding: 20px 20px 24px; background: white; }
     .field { margin-bottom: 18px; }
     .field > label {
       display: block; margin-bottom: 8px;
@@ -171,15 +171,12 @@
     .switch input { display: none; }
 
     .form-submit {
-      position: fixed; bottom: calc(76px + env(safe-area-inset-bottom));
-      left: 0; right: 0; padding: 12px 20px; background: white;
-      border-top: 1px solid var(--border);
       display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-      z-index: 25;
+      margin-top: 24px;
     }
     .form-submit button {
-      padding: 13px; border-radius: 10px;
-      font-size: 14px; font-weight: 700;
+      padding: 14px; border-radius: 10px;
+      font-size: 15px; font-weight: 700;
       border: none; cursor: pointer; font-family: inherit;
     }
     .form-submit .cancel { background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); }
@@ -305,12 +302,12 @@
     <input type="hidden" id="f-brachy">
     <input type="hidden" id="f-vacc">
     <input type="hidden" id="f-chronic">
-  </main>
 
-  <div class="form-submit">
-    <button class="cancel" id="btn-cancel-form">ยกเลิก</button>
-    <button class="save" id="btn-save">บันทึก</button>
-  </div>
+    <div class="form-submit">
+      <button class="cancel" id="btn-cancel-form">ยกเลิก</button>
+      <button class="save" id="btn-save">บันทึก</button>
+    </div>
+  </main>
 </div>
 
 <nav class="btm-nav">
