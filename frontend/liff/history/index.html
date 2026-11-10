@@ -22,12 +22,16 @@
 <main class="pull-up">
   <div id="loading" class="loading">กำลังโหลด...</div>
   <div id="list"></div>
+  <p id="debug" class="muted" style="font-size:10px;margin-top:20px;text-align:center;word-break:break-all;opacity:0.5;"></p>
 </main>
 
 <script src="../shared/api.js"></script>
 <script>
 (async function () {
   await DW.init("history");
+  const uid = DW.user?.userId || "?";
+  const mode = uid.startsWith("U-DEV-") ? "⚠️ MOCK" : "✅ LINE";
+  DW.els.$("#debug").textContent = `${mode} · user=${uid}`;
   const list = await DW.api.get("/api/history");
   DW.els.$("#loading").classList.add("hidden");
   const container = DW.els.$("#list");
@@ -38,9 +42,8 @@
         <div class="empty">
           <div class="emoji">📭</div>
           <h3>ยังไม่มีประวัติ</h3>
-          <p>เริ่มประเมินอาการแรกของคุณเลย</p>
+          <p>กลับไปที่แชท แล้วกดเมนู 🩺 ประเมินอาการ<br>เพื่อเริ่มประเมินกับบอทค่ะ</p>
         </div>
-        <a class="btn" href="../assessment/">🩺 ประเมินอาการ</a>
       </div>`;
     return;
   }
