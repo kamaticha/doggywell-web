@@ -61,13 +61,44 @@ def _active_session(db: Session, user: User) -> DialogueSession | None:
     )
 
 
-def _welcome_text() -> str:
+def _first_time_welcome() -> str:
+    """First-time welcome — asks for the dog's name."""
     return (
-        "สวัสดี! ยินดีต้อนรับสู่ DOGGYWELL 🐕\n\n"
-        "พิมพ์บอก DOGGY ได้เลย เช่น\n"
-        "- หมาไอเล็กน้อย วันนี้เป็นวันแรก กินน้ำกินข้าวได้ปกติ\n\n"
-        "DOGGY จะประเมินให้อัตโนมัติ 🐾"
+        "สวัสดีค่ะ 🐾 นี่เป็นการใช้งานครั้งแรกใช่ไหมคะ?\n\n"
+        "รบกวนพิมพ์ชื่อของน้องหมา เพื่อใช้ในการบันทึกประวัติ"
+        "การตรวจสุขภาพและติดตามผลในครั้งถัดไปค่ะ "
+        "ระบบจะบันทึกให้อัตโนมัติ"
     )
+
+
+def _welcome_back_text(dog_name: str | None = None) -> str:
+    """Returning user — no need to ask for name again."""
+    hi = f"สวัสดี{' ' + dog_name if dog_name else ''}ค่ะ 🐾"
+    return (
+        f"{hi} ยินดีต้อนรับกลับมาค่ะ\n\n"
+        "พิมพ์อาการของน้องหมาได้เลย เช่น\n"
+        "- หมาไอเล็กน้อย วันนี้เป็นวันแรก กินน้ำกินข้าวได้ปกติ\n\n"
+        "DOGGY จะประเมินให้อัตโนมัติค่ะ 🐾"
+    )
+
+
+def _ensure_dog_name_session(db: Session, user: User) -> None:
+    """Create a WAITING_DOG_NAME session so the user's next text is saved as the dog's name."""
+    # Reuse existing session if already waiting
+    existing = db.scalar(
+        select(DialogueSession)
+        .where(DialogueSession.user_id == user.id, DialogueSession.state == "WAITING_DOG_NAME")
+        .order_by(desc(DialogueSession.updated_at))
+    )
+    if existing:
+        return
+    session = DialogueSession(
+        user_id=user.id, dog_id=None,
+        state="WAITING_DOG_NAME",
+        extracted_symptoms=[], answers={}, candidate_rules=[], asked_questions=[],
+    )
+    db.add(session)
+    db.commit()
 
 
 @router.post("/line")
@@ -91,7 +122,17 @@ async def line_webhook(
         user = get_or_create_user(line_user_id, db)
 
         if isinstance(event, FollowEvent):
-            _reply(event.reply_token, [TextMessage(text=_welcome_text())])
+            # Check if user already has a dog in system (returning user)
+            existing_dog = db.scalar(
+                select(Dog).where(Dog.user_id == user.id).order_by(Dog.created_at)
+            )
+            if existing_dog:
+                # Returning user — skip registration, show welcome back
+                _reply(event.reply_token, [TextMessage(text=_welcome_back_text(existing_dog.name))])
+            else:
+                # First-time user — prime WAITING_DOG_NAME so the next message is saved as the name
+                _ensure_dog_name_session(db, user)
+                _reply(event.reply_token, [TextMessage(text=_first_time_welcome())])
             continue
 
         if isinstance(event, PostbackEvent):
@@ -148,8 +189,8 @@ def _handle_text(event: MessageEvent, user: User, db: Session):
         _reply(reply_token, _step_to_messages(step))
         return
 
-    # Casual greeting / unknown input → friendly welcome
-    _reply(reply_token, [TextMessage(text=_welcome_text())])
+    # Casual greeting / unknown input → friendly welcome back
+    _reply(reply_token, [TextMessage(text=_welcome_back_text(dog.name))])
 
 
 def _handle_postback(event: PostbackEvent, user: User, db: Session):
