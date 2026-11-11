@@ -31,10 +31,6 @@ DEFAULT_SYMPTOMS = [
          thai_terms=["หายใจไม่ออก", "หายใจลำบาก", "หายใจติดขัด", "หอบจนตัวโยน"]),
     dict(canonical="drooling",         category="respiratory", severity_weight=1,
          thai_terms=["น้ำลายไหล", "น้ำลายฟูม", "น้ำลายเหนียว"]),
-    dict(canonical="cough",            category="respiratory", severity_weight=1,
-         thai_terms=["ไอ", "ไอเล็กน้อย", "ไอแห้ง", "ไอบ่อย", "ไอเสมหะ"]),
-    dict(canonical="sneeze",           category="respiratory", severity_weight=1,
-         thai_terms=["จาม", "จามบ่อย", "คัดจมูก", "น้ำมูก", "น้ำมูกไหล"]),
 
     # ========== Neuro / General ==========
     dict(canonical="seizure",          category="neuro", severity_weight=3,

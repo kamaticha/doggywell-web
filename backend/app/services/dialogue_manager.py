@@ -93,9 +93,9 @@ class DialogueManager:
 
     _EXAMPLE_PROMPT = (
         "พิมพ์บอก DOGGY ได้เลย เช่น\n"
-        "- หมาไอเล็กน้อย วันนี้เป็นวันแรก กินน้ำกินข้าวได้ปกติ\n"
+        "- หมาอาเจียน 3 ครั้ง ซึม ไม่กินข้าว\n"
         "- หอบหนัก ตัวร้อน อยู่กลางแดด 1 ชั่วโมง\n"
-        "- ลูกหมา 2 เดือน ไม่ได้ฉีดวัคซีน อ้วก 3 ครั้ง\n\n"
+        "- เห็บเยอะ เหงือกซีด เลือดกำเดาไหล\n\n"
         "DOGGY จะประเมินให้อัตโนมัติ 🐾"
     )
 
@@ -125,22 +125,7 @@ class DialogueManager:
                       "พิมพ์ชื่อตอบมาได้เลย 🐾"),
             )
 
-        # Single dog → skip selection, prompt for symptoms
-        if len(dogs) == 1:
-            session = DialogueSession(
-                user_id=user_id, dog_id=dogs[0].id,
-                state="COLLECT_SYMPTOMS", extracted_symptoms=[],
-                answers={}, candidate_rules=[], asked_questions=[],
-            )
-            self.db.add(session)
-            self.db.commit()
-            self.db.refresh(session)
-            return session, DialogueStep(
-                kind="text",
-                text=f"เริ่มประเมินให้ {dogs[0].name} เลยนะ 🐕\n\n{self._EXAMPLE_PROMPT}",
-            )
-
-        # Multiple dogs → Quick Reply
+        # 1 or more dogs → always show selector (+ option to add new dog)
         session = DialogueSession(
             user_id=user_id, dog_id=None,
             state="SELECT_DOG", extracted_symptoms=[],
@@ -149,13 +134,26 @@ class DialogueManager:
         self.db.add(session)
         self.db.commit()
         self.db.refresh(session)
+
+        if len(dogs) == 1:
+            prompt = (f"ประเมินให้ {dogs[0].name} เหมือนเดิม "
+                      f"หรือต้องการเพิ่มน้องหมาตัวใหม่? 🐕")
+        else:
+            prompt = "ประเมินให้น้องตัวไหนดี? 🐕"
+
+        quick_reply = [
+            {"label": d.name[:20], "value": d.id, "question_code": "SELECT_DOG"}
+            for d in dogs
+        ]
+        # Add "new dog" option at the end
+        quick_reply.append(
+            {"label": "+ เพิ่มน้องใหม่", "value": "__NEW__", "question_code": "SELECT_DOG"}
+        )
+
         return session, DialogueStep(
             kind="question",
-            text="ประเมินให้น้องตัวไหนดี? 🐕",
-            quick_reply=[
-                {"label": d.name[:20], "value": d.id, "question_code": "SELECT_DOG"}
-                for d in dogs
-            ],
+            text=prompt,
+            quick_reply=quick_reply,
         )
 
     def handle_dog_name(self, session: DialogueSession, name: str) -> DialogueStep:
@@ -179,8 +177,24 @@ class DialogueManager:
                   f"{self._EXAMPLE_PROMPT}"),
         )
 
-    def handle_dog_selection(self, session: DialogueSession, dog_id: int) -> DialogueStep:
-        """Called when user picks a dog in SELECT_DOG state."""
+    def handle_dog_selection(self, session: DialogueSession, dog_id) -> DialogueStep:
+        """Called when user picks a dog in SELECT_DOG state.
+        dog_id can be an int (existing dog) or the string '__NEW__' (add a new dog)."""
+        # New dog path
+        if dog_id == "__NEW__" or dog_id == -1:
+            session.dog_id = None
+            session.state = "WAITING_DOG_NAME"
+            self.db.commit()
+            return DialogueStep(
+                kind="text",
+                text=("รบกวนพิมพ์ชื่อของน้องหมาตัวใหม่ 🐾\n"
+                      "ระบบจะบันทึกให้อัตโนมัติ แล้วเริ่มประเมินต่อได้เลย"),
+            )
+        # Existing dog path
+        try:
+            dog_id = int(dog_id)
+        except (ValueError, TypeError):
+            return DialogueStep(kind="text", text="ไม่เจอน้องตัวนี้ในระบบเลย 🐾")
         dog = self.db.get(Dog, dog_id)
         if not dog or dog.user_id != session.user_id:
             return DialogueStep(kind="text", text="ไม่เจอน้องตัวนี้ในระบบเลย 🐾")
@@ -194,9 +208,10 @@ class DialogueManager:
 
     def handle_answer(self, session: DialogueSession, question_code: str, value: Any) -> DialogueStep:
         """Record an answer and advance the state machine."""
-        # Special: SELECT_DOG is for picking which dog to assess
+        # Special: SELECT_DOG is for picking which dog to assess (or adding a new one)
         if question_code == "SELECT_DOG":
-            return self.handle_dog_selection(session, int(value))
+            # Keep string value as-is for "__NEW__" marker; else coerce to int
+            return self.handle_dog_selection(session, value)
 
         answers = dict(session.answers)
         answers[question_code] = value
@@ -239,7 +254,7 @@ class DialogueManager:
             return DialogueStep(
                 kind="text",
                 text=("DOGGY ไม่สามารถเข้าใจได้ ลองระบุอาการได้ตามตัวอย่าง เช่น\n"
-                      "- หมาไอเล็กน้อย วันนี้เป็นวันแรก กินน้ำกินข้าวได้ปกติ\n\n"
+                      "- หมาอาเจียน 3 ครั้ง ซึม ไม่กินข้าว\n\n"
                       "DOGGY จะประเมินให้อัตโนมัติ 🐾"),
             )
 

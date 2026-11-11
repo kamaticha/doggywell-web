@@ -222,7 +222,7 @@ def _handle_postback(event: PostbackEvent, user: User, db: Session):
             _reply(reply_token, [TextMessage(text="การประเมินหมดเวลาแล้ว กดเมนู 'ประเมินอาการ' อีกครั้งนะ 🐾")])
             return
         mgr = DialogueManager(db)
-        step = mgr.handle_dog_selection(active, int(data["dog_id"]))
+        step = mgr.handle_dog_selection(active, data["dog_id"])
         _reply(reply_token, _step_to_messages(step))
         return
 

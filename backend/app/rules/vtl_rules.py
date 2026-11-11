@@ -148,14 +148,15 @@ DEFAULT_RULES: list[dict] = [
          reference_citation="MTS respiratory distress discriminator"),
 
     # ==================== HEAT STROKE ====================
-    # R-HEAT-1: heavy_panting + hot_env > 1hr OR unconscious
+    # R-HEAT-1: heavy_panting + high_body_temp + hot_env >1hr → classic heat stroke
+    # (removed unconscious condition — CRITICAL-1 already handles that at priority 1)
     dict(code="R-HEAT-1", disease="HeatStroke", triage_level="RED", priority=2,
          conditions=[
              {"type": "symptom", "key": "heavy_panting"},
              {"type": "symptom", "key": "high_body_temp"},
-             {"type": "answer", "key": "Q_CONSCIOUS", "op": "eq", "value": "no"},
+             {"type": "answer", "key": "Q_DURATION_HOT", "op": "ge", "value": 60},
          ],
-         questions=["Q_CONSCIOUS", "Q_DURATION_HOT"],
+         questions=["Q_DURATION_HOT"],
          recommendation_th=REC_RED + " สงสัย Heat Stroke รุนแรง — ให้ลดอุณหภูมิด้วยน้ำเย็น (ไม่ใช่น้ำแข็ง) ระหว่างเดินทาง",
          reference_citation="Bruchim et al. 2017 (heatstroke in dogs)"),
     # R-HEAT-2: brachycephalic + heavy_panting + hot_env
@@ -220,16 +221,17 @@ DEFAULT_RULES: list[dict] = [
          questions=["Q_DURATION_HOT"],
          recommendation_th=REC_YELLOW + " ให้พาเข้าที่ร่ม/แอร์ ลองวัดอุณหภูมิทวารหนัก",
          reference_citation=""),
-    # Y-HEAT-2
+    # Y-HEAT-2: post-exercise panting WITH concerning sign (weakness or lethargy)
+    # — plain exercise panting without red flags → GREEN (G-HEAT-2)
     dict(code="Y-HEAT-2", disease="HeatStroke", triage_level="YELLOW", priority=4,
          conditions=[
              {"type": "symptom", "key": "panting"},
              {"type": "symptom", "key": "recent_exertion"},
-             {"type": "answer", "key": "Q_DURATION_HOT", "op": "eq", "value": 0},
+             {"type": "any_symptom", "keys": ["weakness", "lethargy"]},
          ],
-         questions=["Q_DURATION_HOT"],
-         recommendation_th=REC_YELLOW,
-         reference_citation=""),
+         questions=[],
+         recommendation_th=REC_YELLOW + " หอบหลังเล่น + อ่อนแรง อาจเป็น exertional heat illness",
+         reference_citation="MTS exertional heat illness"),
 
     # G-HEAT-1  (หอบ + ไม่ได้อยู่ในที่ร้อน + ต้องรู้ trigger)
     dict(code="G-HEAT-1", disease="HeatStroke", triage_level="GREEN", priority=5,
