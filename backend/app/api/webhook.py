@@ -63,11 +63,10 @@ def _active_session(db: Session, user: User) -> DialogueSession | None:
 
 def _welcome_text() -> str:
     return (
-        "สวัสดีค่ะ 🐾\n"
-        "ยินดีต้อนรับสู่ DOGGYWELL!\n\n"
-        "ฉันช่วยประเมินสุขภาพน้องหมาเบื้องต้นได้ค่ะ 🩺\n\n"
-        "👇 กดเมนู '🩺 ประเมินอาการ' ด้านล่างเพื่อเริ่มได้เลย\n"
-        "หรือพิมพ์อาการที่สังเกตเห็นมาค่ะ"
+        "สวัสดี! ยินดีต้อนรับสู่ DOGGYWELL 🐕\n\n"
+        "พิมพ์บอก DOGGY ได้เลย เช่น\n"
+        "- หมาไอเล็กน้อย วันนี้เป็นวันแรก กินน้ำกินข้าวได้ปกติ\n\n"
+        "DOGGY จะประเมินให้อัตโนมัติ 🐾"
     )
 
 
@@ -116,7 +115,7 @@ def _handle_text(event: MessageEvent, user: User, db: Session):
         if active:
             active.state = "ABORTED"
             db.commit()
-        _reply(reply_token, [TextMessage(text="เริ่มใหม่ค่ะ 🐾 พิมพ์อาการของน้องหมามาได้เลย")])
+        _reply(reply_token, [TextMessage(text="เริ่มใหม่! พิมพ์อาการของน้องหมามาได้เลย 🐾")])
         return
 
     mgr = DialogueManager(db)
@@ -167,7 +166,7 @@ def _handle_postback(event: PostbackEvent, user: User, db: Session):
         if active:
             active.state = "ABORTED"
             db.commit()
-        _reply(reply_token, [TextMessage(text="เริ่มใหม่ค่ะ 🐾 พิมพ์อาการของน้องหมามาได้เลย")])
+        _reply(reply_token, [TextMessage(text="เริ่มใหม่! พิมพ์อาการของน้องหมามาได้เลย 🐾")])
         return
 
     if action == "open_liff":
@@ -179,7 +178,7 @@ def _handle_postback(event: PostbackEvent, user: User, db: Session):
     if action == "pick_dog_for_assessment":
         active = _active_session(db, user)
         if not active or active.state != "SELECT_DOG":
-            _reply(reply_token, [TextMessage(text="เซสชันหมดอายุ — กด 'ประเมินอาการ' อีกครั้ง")])
+            _reply(reply_token, [TextMessage(text="การประเมินหมดเวลาแล้ว กดเมนู 'ประเมินอาการ' อีกครั้งนะ 🐾")])
             return
         mgr = DialogueManager(db)
         step = mgr.handle_dog_selection(active, int(data["dog_id"]))
@@ -194,7 +193,7 @@ def _handle_postback(event: PostbackEvent, user: User, db: Session):
     if action == "answer":
         active = _active_session(db, user)
         if not active:
-            _reply(reply_token, [TextMessage(text="เซสชันหมดอายุแล้ว กรุณาเริ่มใหม่")])
+            _reply(reply_token, [TextMessage(text="การประเมินหมดเวลาแล้ว เริ่มใหม่ได้เลย 🐾")])
             return
         mgr = DialogueManager(db)
         step = mgr.handle_answer(active, data["question_code"], data["value"])
@@ -230,7 +229,7 @@ def _handle_rich_menu(page: str, event, user: User, db: Session):
     if page == "history":
         dogs = db.scalars(select(Dog).where(Dog.user_id == user.id).order_by(Dog.created_at)).all()
         if not dogs:
-            _reply(reply_token, [TextMessage(text="⚠️ ยังไม่มีข้อมูลน้องหมา — เพิ่มน้องก่อนนะคะ")])
+            _reply(reply_token, [TextMessage(text="ยังไม่มีข้อมูลน้องหมาเลย เพิ่มน้องก่อนได้ไหม 🐕")])
             return
         if len(dogs) == 1:
             _send_history_for_dog(reply_token, user, dogs[0].id, db)
@@ -264,18 +263,18 @@ def _handle_rich_menu(page: str, event, user: User, db: Session):
     if page == "findvet":
         vets = db.scalars(select(VetHospital).limit(10)).all()
         if not vets:
-            _reply(reply_token, [TextMessage(text="ยังไม่มีข้อมูลคลินิกในระบบ")])
+            _reply(reply_token, [TextMessage(text="DOGGY ยังไม่มีข้อมูลคลินิกให้ตอนนี้ 🐾")])
             return
         _reply(reply_token, [build_vet_carousel(vets)])
         return
 
-    _reply(reply_token, [TextMessage(text="⚠️ เมนูไม่ถูกต้อง")])
+    _reply(reply_token, [TextMessage(text="DOGGY ไม่เข้าใจคำสั่งนี้ ลองเลือกเมนูด้านล่างดูนะ 🐾")])
 
 
 def _send_history_for_dog(reply_token: str, user: User, dog_id: int, db: Session):
     dog = db.get(Dog, dog_id)
     if not dog or dog.user_id != user.id:
-        _reply(reply_token, [TextMessage(text="⚠️ ไม่พบน้องตัวนี้")])
+        _reply(reply_token, [TextMessage(text="ไม่เจอน้องตัวนี้ในระบบเลย 🐾")])
         return
     assessments = db.scalars(
         select(Assessment)
@@ -284,7 +283,7 @@ def _send_history_for_dog(reply_token: str, user: User, dog_id: int, db: Session
         .limit(10)
     ).all()
     if not assessments:
-        _reply(reply_token, [TextMessage(text=f"📭 {dog.name} ยังไม่มีประวัติการประเมิน")])
+        _reply(reply_token, [TextMessage(text=f"{dog.name} ยังไม่มีประวัติการประเมินเลย 🐾")])
         return
     dog_map = {dog.id: dog.name}
     _reply(reply_token, [build_history_carousel(assessments, dog_map)])

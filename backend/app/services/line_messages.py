@@ -182,7 +182,7 @@ def build_dog_list_flex(dogs: list, liff_profile_url: str) -> FlexMessage:
 def build_history_carousel(assessments: list, dog_map: dict) -> FlexMessage:
     """Flex carousel of past assessments for a specific dog."""
     if not assessments:
-        return TextMessage(text="📭 น้องตัวนี้ยังไม่มีประวัติการประเมิน")
+        return TextMessage(text="น้องตัวนี้ยังไม่มีประวัติการประเมินเลย 🐾")
 
     bubbles = []
     for a in assessments[:10]:

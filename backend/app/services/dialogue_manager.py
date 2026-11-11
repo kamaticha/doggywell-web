@@ -92,13 +92,11 @@ class DialogueManager:
         return session, step
 
     _EXAMPLE_PROMPT = (
-        "บอกอาการที่สังเกตเห็นมาได้เลยค่ะ 🩺\n\n"
-        "ตัวอย่างเช่น:\n"
-        "• 'อ้วก 3 ครั้ง ท้องเสียเลือด ซึม'\n"
-        "• 'หอบหนัก ตัวร้อน อยู่กลางแดด 1 ชั่วโมง'\n"
-        "• 'เห็บเยอะ เหงือกซีด เลือดกำเดา'\n"
-        "• 'ลูกหมา 2 เดือน ไม่ได้ฉีดวัคซีน อ้วก 3 ครั้ง'\n\n"
-        "💡 ยิ่งพิมพ์ละเอียด (เวลา จำนวนครั้ง อายุ) ยิ่งแม่นยำ"
+        "พิมพ์บอก DOGGY ได้เลย เช่น\n"
+        "- หมาไอเล็กน้อย วันนี้เป็นวันแรก กินน้ำกินข้าวได้ปกติ\n"
+        "- หอบหนัก ตัวร้อน อยู่กลางแดด 1 ชั่วโมง\n"
+        "- ลูกหมา 2 เดือน ไม่ได้ฉีดวัคซีน อ้วก 3 ครั้ง\n\n"
+        "DOGGY จะประเมินให้อัตโนมัติ 🐾"
     )
 
     def start_with_dog_selection(self, user_id: int) -> tuple[DialogueSession | None, DialogueStep]:
@@ -122,10 +120,9 @@ class DialogueManager:
             self.db.refresh(session)
             return session, DialogueStep(
                 kind="text",
-                text=("สวัสดีค่ะ 🐾\n"
-                      "เป็นครั้งแรกที่คุยกันนะคะ\n\n"
-                      "น้องหมาของคุณชื่ออะไรคะ?\n"
-                      "(พิมพ์ชื่อตอบกลับมาได้เลยค่ะ)"),
+                text=("ยินดีต้อนรับสู่ DOGGYWELL 🐕\n\n"
+                      "น้องหมาของคุณชื่ออะไร?\n"
+                      "พิมพ์ชื่อตอบมาได้เลย 🐾"),
             )
 
         # Single dog → skip selection, prompt for symptoms
@@ -140,7 +137,7 @@ class DialogueManager:
             self.db.refresh(session)
             return session, DialogueStep(
                 kind="text",
-                text=f"🩺 เริ่มประเมินให้ {dogs[0].name} นะคะ\n\n{self._EXAMPLE_PROMPT}",
+                text=f"เริ่มประเมินให้ {dogs[0].name} เลยนะ 🐕\n\n{self._EXAMPLE_PROMPT}",
             )
 
         # Multiple dogs → Quick Reply
@@ -154,7 +151,7 @@ class DialogueManager:
         self.db.refresh(session)
         return session, DialogueStep(
             kind="question",
-            text="🩺 ประเมินให้น้องตัวไหนดีคะ?",
+            text="ประเมินให้น้องตัวไหนดี? 🐕",
             quick_reply=[
                 {"label": d.name[:20], "value": d.id, "question_code": "SELECT_DOG"}
                 for d in dogs
@@ -167,7 +164,7 @@ class DialogueManager:
         if not name or len(name) < 1:
             return DialogueStep(
                 kind="text",
-                text="กรุณาพิมพ์ชื่อน้องหมา (เช่น 'ลูกตาล', 'parker')"
+                text="พิมพ์ชื่อน้องหมามาหน่อยได้ไหม เช่น ลูกตาล, Parker 🐾"
             )
         dog = Dog(user_id=session.user_id, name=name)
         self.db.add(dog)
@@ -178,7 +175,7 @@ class DialogueManager:
         self.db.commit()
         return DialogueStep(
             kind="text",
-            text=(f"✅ บันทึก '{dog.name}' เรียบร้อยค่ะ 🐕\n\n"
+            text=(f"สวัสดี {dog.name}! บันทึกเรียบร้อย 🐕\n\n"
                   f"{self._EXAMPLE_PROMPT}"),
         )
 
@@ -186,13 +183,13 @@ class DialogueManager:
         """Called when user picks a dog in SELECT_DOG state."""
         dog = self.db.get(Dog, dog_id)
         if not dog or dog.user_id != session.user_id:
-            return DialogueStep(kind="text", text="⚠️ น้องตัวนี้ไม่พบในระบบ")
+            return DialogueStep(kind="text", text="ไม่เจอน้องตัวนี้ในระบบเลย 🐾")
         session.dog_id = dog_id
         session.state = "COLLECT_SYMPTOMS"
         self.db.commit()
         return DialogueStep(
             kind="text",
-            text=f"🩺 เริ่มประเมินให้ {dog.name} นะคะ\n\n{self._EXAMPLE_PROMPT}",
+            text=f"เริ่มประเมินให้ {dog.name} เลยนะ 🐕\n\n{self._EXAMPLE_PROMPT}",
         )
 
     def handle_answer(self, session: DialogueSession, question_code: str, value: Any) -> DialogueStep:
@@ -241,8 +238,9 @@ class DialogueManager:
         if not session.extracted_symptoms and session.state == "COLLECT_SYMPTOMS":
             return DialogueStep(
                 kind="text",
-                text=("ขออธิบายอาการของน้องหมาเพิ่มเติมหน่อยนะคะ 🐕\n"
-                      "เช่น 'อาเจียน 3 ครั้ง ท้องเสีย ซึม' หรือพิมพ์ \"เริ่มใหม่\" เพื่อยกเลิก"),
+                text=("DOGGY ไม่สามารถเข้าใจได้ ลองระบุอาการได้ตามตัวอย่าง เช่น\n"
+                      "- หมาไอเล็กน้อย วันนี้เป็นวันแรก กินน้ำกินข้าวได้ปกติ\n\n"
+                      "DOGGY จะประเมินให้อัตโนมัติ 🐾"),
             )
 
         ctx = EvaluationContext(
