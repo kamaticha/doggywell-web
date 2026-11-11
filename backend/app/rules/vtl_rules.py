@@ -362,6 +362,30 @@ DEFAULT_RULES: list[dict] = [
          questions=["Q_AGE_MONTHS", "Q_VACCINATED"],
          recommendation_th=REC_ORANGE + " ลูกสุนัขไม่ได้ฉีดวัคซีน + อาเจียน = เสี่ยง Parvo",
          reference_citation=""),
+    # R-PARVO-5: อ้วก ≥ 5 ครั้งใน 24 ชม + puppy + not_vacc = severe GI in puppy, suspect Parvo
+    dict(code="R-PARVO-5", disease="Parvovirus", triage_level="RED", priority=2,
+         conditions=[
+             {"type": "symptom", "key": "vomit"},
+             {"type": "answer", "key": "Q_VOMIT_FREQ", "op": "ge", "value": 5},
+             {"type": "answer", "key": "Q_AGE_MONTHS", "op": "lt", "value": 12},
+             {"type": "answer", "key": "Q_VACCINATED", "op": "eq", "value": "no"},
+         ],
+         questions=["Q_VOMIT_FREQ", "Q_AGE_MONTHS", "Q_VACCINATED"],
+         recommendation_th=(REC_RED +
+             " อ้วกมากกว่า 5 ครั้งในลูกสุนัขที่ไม่ได้ฉีดวัคซีน = สงสัย Parvo "
+             "เสี่ยงต่อภาวะขาดน้ำ/hypoglycemia รุนแรง"),
+         reference_citation="Decaro & Buonavoglia 2012; Silverstein & Hopper 2015"),
+    # O-PARVO-4: adult หรือทุกช่วงอายุ อ้วก ≥ 5 ครั้ง = acute severe gastroenteritis
+    dict(code="O-PARVO-4", disease="Parvovirus", triage_level="ORANGE", priority=3,
+         conditions=[
+             {"type": "symptom", "key": "vomit"},
+             {"type": "answer", "key": "Q_VOMIT_FREQ", "op": "ge", "value": 5},
+         ],
+         questions=["Q_VOMIT_FREQ"],
+         recommendation_th=(REC_ORANGE +
+             " อ้วกมากกว่า 5 ครั้งใน 24 ชม = acute severe gastroenteritis "
+             "เสี่ยงต่อ dehydration + electrolyte imbalance"),
+         reference_citation="Silverstein & Hopper 2015 (Small Animal Critical Care)"),
 
     # Y-PARVO-1: adult vomit+diarrhea (no blood)
     dict(code="Y-PARVO-1", disease="Parvovirus", triage_level="YELLOW", priority=4,
@@ -385,6 +409,17 @@ DEFAULT_RULES: list[dict] = [
          ],
          questions=["Q_CAN_EAT"],
          recommendation_th=REC_YELLOW,
+         reference_citation=""),
+    # Y-PARVO-3: อ้วก 2–4 ครั้ง = moderate vomiting, warrants vet attention
+    dict(code="Y-PARVO-3", disease="Parvovirus", triage_level="YELLOW", priority=4,
+         conditions=[
+             {"type": "symptom", "key": "vomit"},
+             {"type": "answer", "key": "Q_VOMIT_FREQ", "op": "ge", "value": 2},
+             {"type": "answer", "key": "Q_VOMIT_FREQ", "op": "lt", "value": 5},
+             {"type": "symptom", "key": "bloody_vomit", "op": "absent"},
+         ],
+         questions=["Q_VOMIT_FREQ"],
+         recommendation_th=REC_YELLOW + " อ้วก 2-4 ครั้ง ควรให้พักท้อง 6-8 ชม + ให้น้ำเกลือแร่",
          reference_citation=""),
 
     # G-PARVO-1
