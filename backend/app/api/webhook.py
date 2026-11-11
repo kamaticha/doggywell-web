@@ -160,7 +160,9 @@ def _handle_postback(event: PostbackEvent, user: User, db: Session):
     except Exception:
         return
 
-    if data.get("action") == "restart":
+    action = data.get("action")
+
+    if action == "restart":
         active = _active_session(db, user)
         if active:
             active.state = "ABORTED"
@@ -168,13 +170,13 @@ def _handle_postback(event: PostbackEvent, user: User, db: Session):
         _reply(reply_token, [TextMessage(text="เริ่มใหม่ค่ะ 🐾 พิมพ์อาการของน้องหมามาได้เลย")])
         return
 
-    if data.get("action") == "open_liff":
+    if action == "open_liff":
         # Rich Menu tapped → dispatch per-page chat-first handler
         page = data.get("page", "")
         _handle_rich_menu(page, event, user, db)
         return
 
-    if data.get("action") == "pick_dog_for_assessment":
+    if action == "pick_dog_for_assessment":
         active = _active_session(db, user)
         if not active or active.state != "SELECT_DOG":
             _reply(reply_token, [TextMessage(text="เซสชันหมดอายุ — กด 'ประเมินอาการ' อีกครั้ง")])
@@ -184,12 +186,12 @@ def _handle_postback(event: PostbackEvent, user: User, db: Session):
         _reply(reply_token, _step_to_messages(step))
         return
 
-    if data.get("action") == "pick_dog_for_history":
+    if action == "pick_dog_for_history":
         dog_id = int(data["dog_id"])
         _send_history_for_dog(event.reply_token, user, dog_id, db)
         return
 
-    if data.get("action") == "answer":
+    if action == "answer":
         active = _active_session(db, user)
         if not active:
             _reply(reply_token, [TextMessage(text="เซสชันหมดอายุแล้ว กรุณาเริ่มใหม่")])
