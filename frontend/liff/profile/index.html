@@ -8,7 +8,8 @@
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <style>
     :root { --cocoa: #8B6B4A; --cocoa-dark: #6F5235; }
-    body { background: var(--surface-2); padding-bottom: calc(200px + env(safe-area-inset-bottom)); font-size: 14px; }
+    body { background: var(--surface-2); font-size: 14px; }
+    .bottom-spacer { height: calc(120px + env(safe-area-inset-bottom)); width: 100%; }
 
     .t-h1    { font-family: var(--font-display); font-weight: 700; font-size: 18px; letter-spacing: -0.2px; }
     .t-sub   { font-size: 12px; opacity: 0.9; }
@@ -309,6 +310,8 @@
     </div>
   </main>
 </div>
+
+<div class="bottom-spacer"></div>
 
 <nav class="btm-nav">
   <a href="../"><svg class="ic"><use href="#i-home"/></svg>Home</a>
