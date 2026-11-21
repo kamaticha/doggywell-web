@@ -270,13 +270,71 @@
   function autoLocate() {
     if (!navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(
-      pos => {
+      async pos => {
         userPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
         setUserMarker();
+        // Center map on user + fetch real vets from OpenStreetMap
+        if (leafMap) leafMap.setView([userPos.lat, userPos.lng], 13);
+        await fetchNearbyVetsOSM(userPos.lat, userPos.lng);
         applyFilter();
       },
       () => {}
     );
+  }
+
+  // --- Query real nearby veterinary clinics from OpenStreetMap (Overpass API) ---
+  async function fetchNearbyVetsOSM(lat, lng, radiusKm = 5) {
+    // Overpass QL: find amenity=veterinary within radius
+    const radius = radiusKm * 1000;
+    const query = `
+      [out:json][timeout:15];
+      (
+        node["amenity"="veterinary"](around:${radius},${lat},${lng});
+        way["amenity"="veterinary"](around:${radius},${lat},${lng});
+        node["shop"="pet"](around:${radius},${lat},${lng});
+      );
+      out center tags;
+    `.trim();
+
+    try {
+      const res = await fetch("https://overpass-api.de/api/interpreter", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: "data=" + encodeURIComponent(query),
+      });
+      if (!res.ok) throw new Error("Overpass HTTP " + res.status);
+      const json = await res.json();
+      const osmVets = (json.elements || []).map((el, i) => {
+        const t = el.tags || {};
+        const elat = el.lat || el.center?.lat;
+        const elng = el.lon || el.center?.lon;
+        if (!elat || !elng) return null;
+        const openHours = t.opening_hours || "";
+        const is24h = /24\/7|24h|24 ?ชม/i.test(openHours);
+        return {
+          id: 10000 + i,  // avoid conflict with DB IDs
+          name: t.name || t["name:th"] || t["name:en"] || "คลินิกสัตวแพทย์",
+          address: t["addr:full"] || t["addr:street"] || t["addr:district"] || "",
+          district: t["addr:district"] || "",
+          province: t["addr:province"] || "",
+          phone: t.phone || t["contact:phone"] || "",
+          latitude: elat,
+          longitude: elng,
+          is_24h: is24h,
+          accepts_emergency: t.emergency === "yes",
+          _source: "osm",
+          _hours: openHours,
+        };
+      }).filter(Boolean);
+
+      if (osmVets.length > 0) {
+        // Replace allVets with OSM data (real nearby clinics)
+        allVets = osmVets;
+        console.log(`[findvet] Loaded ${osmVets.length} real vets from OSM`);
+      }
+    } catch (e) {
+      console.warn("[findvet] Overpass query failed — keeping fallback DB data:", e);
+    }
   }
 
   function recompute() {
