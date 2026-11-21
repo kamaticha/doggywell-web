@@ -173,13 +173,7 @@
   <div class="sub t-sub">ในรัศมี <span id="radius-label">5</span> กม. จากคุณ</div>
 </div>
 
-<div style="background:white;padding:10px 14px;border-bottom:1px solid var(--border);">
-  <button id="locate-btn" style="width:100%;padding:11px;border-radius:10px;background:var(--green);color:white;border:none;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;">
-    <svg style="width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none;"><use href="#i-pin"/></svg>
-    ใช้ตำแหน่งปัจจุบันของฉัน
-  </button>
-  <div id="locate-status" style="font-size:11px;color:var(--text-3);text-align:center;margin-top:6px;"></div>
-</div>
+<div id="locate-status" style="display:none;"></div>
 
 <div id="map"></div>
 
@@ -281,36 +275,16 @@
   }
 
   async function locateUser() {
-    const btn = document.getElementById("locate-btn");
-    if (!navigator.geolocation) {
-      setStatus("⚠️ อุปกรณ์นี้ไม่รองรับ GPS");
-      return;
-    }
-    btn.disabled = true;
-    btn.style.opacity = "0.6";
-    setStatus("กำลังขอตำแหน่ง...");
-
+    if (!navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(
       async pos => {
         userPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
         setUserMarker();
         if (leafMap) leafMap.setView([userPos.lat, userPos.lng], 13);
-        setStatus(`ตำแหน่งของคุณ: ${userPos.lat.toFixed(4)}, ${userPos.lng.toFixed(4)} — กำลังค้นหา รพ. จริงรอบตัว...`);
-        const count = await fetchNearbyVetsOSM(userPos.lat, userPos.lng);
-        if (count > 0) {
-          setStatus(`✅ พบ รพ.สัตว์จริง ${count} แห่งใน OpenStreetMap รอบตัวคุณ`);
-        } else {
-          setStatus(`ไม่พบ รพ. ใน OSM รัศมี 5 กม. — แสดงข้อมูลตัวอย่าง`);
-        }
-        btn.disabled = false;
-        btn.style.opacity = "1";
+        await fetchNearbyVetsOSM(userPos.lat, userPos.lng);
         applyFilter();
       },
-      err => {
-        setStatus(`⚠️ ไม่สามารถระบุตำแหน่งได้: ${err.message} (กรุณาเปิด location ใน settings)`);
-        btn.disabled = false;
-        btn.style.opacity = "1";
-      },
+      () => {},
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
     );
   }
@@ -372,7 +346,9 @@
           allVets = osmVets;
           console.log(`[findvet] Loaded ${osmVets.length} real vets from OSM via ${url}`);
         } else {
-          console.log(`[findvet] OSM returned 0 vets in ${radiusKm} km`);
+          // OSM ไม่พบ → เคลียร์ data เพื่อให้แสดง Google Maps CTA
+          allVets = [];
+          console.log(`[findvet] OSM returned 0 vets in ${radiusKm} km → clearing list`);
         }
         return osmVets.length;
       } catch (e) {
@@ -405,7 +381,27 @@
     const r = $("#results");
     updateMapPins(list);
     if (list.length === 0) {
-      r.innerHTML = `<div class="empty"><h3>ไม่พบ รพ. ตรงเงื่อนไข</h3><p>ลองเปลี่ยนตัวกรอง</p></div>`;
+      // ถ้าได้ตำแหน่ง user → เปิด Google Maps ไปที่นั่นเลย (ข้อมูลครบกว่า OSM)
+      const gmapsUrl = userPos
+        ? `https://www.google.com/maps/search/โรงพยาบาลสัตว์/@${userPos.lat},${userPos.lng},14z`
+        : `https://www.google.com/maps/search/โรงพยาบาลสัตว์ใกล้ฉัน`;
+      r.innerHTML = `
+        <div style="margin:0 14px;padding:20px;background:white;border-radius:var(--r-lg);border:1px solid var(--border);box-shadow:var(--shadow-sm);">
+          <div style="text-align:center;margin-bottom:16px;">
+            <div style="font-size:18px;font-weight:700;margin-bottom:4px;">ค้นหาใน Google Maps</div>
+            <div style="font-size:13px;color:var(--text-2);line-height:1.5;">
+              Google Maps มีข้อมูลโรงพยาบาลสัตว์ที่ครบถ้วนที่สุด<br>
+              แตะปุ่มด้านล่างเพื่อดูตำแหน่งจริงรอบตัวคุณ
+            </div>
+          </div>
+          <a href="${gmapsUrl}" target="_blank" style="
+            display:flex;align-items:center;justify-content:center;gap:8px;
+            width:100%;padding:14px;border-radius:12px;
+            background:#1A73E8;color:white;font-weight:700;font-size:15px;
+            text-decoration:none;box-shadow:0 4px 12px rgba(26,115,232,.3);">
+            เปิดใน Google Maps
+          </a>
+        </div>`;
       return;
     }
     r.innerHTML = list.map((v, i) => {
@@ -493,12 +489,8 @@
   }
   applyFilter();
 
-  // Attach locate button
-  document.getElementById("locate-btn").onclick = locateUser;
-
-  // Auto-trigger on page load (silent — if denied, user can tap button)
-  setStatus("แตะปุ่มเพื่อใช้ตำแหน่งปัจจุบัน และดู รพ.สัตว์จริงรอบตัว");
-  setTimeout(() => locateUser(), 500);
+  // Auto-locate silently on page load
+  setTimeout(() => locateUser(), 300);
 })();
 </script>
 </body>
