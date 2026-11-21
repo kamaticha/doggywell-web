@@ -170,7 +170,15 @@
 
 <div class="findvet-header">
   <h1 class="t-h1">ค้นหา รพ.สัตว์ใกล้เคียง</h1>
-  <div class="sub t-sub">ในรัศมี 5 กม. จากคุณ</div>
+  <div class="sub t-sub">ในรัศมี <span id="radius-label">5</span> กม. จากคุณ</div>
+</div>
+
+<div style="background:white;padding:10px 14px;border-bottom:1px solid var(--border);">
+  <button id="locate-btn" style="width:100%;padding:11px;border-radius:10px;background:var(--green);color:white;border:none;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;">
+    <svg style="width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none;"><use href="#i-pin"/></svg>
+    ใช้ตำแหน่งปัจจุบันของฉัน
+  </button>
+  <div id="locate-status" style="font-size:11px;color:var(--text-3);text-align:center;margin-top:6px;"></div>
 </div>
 
 <div id="map"></div>
@@ -267,74 +275,113 @@
     L.marker([userPos.lat, userPos.lng], { icon }).addTo(leafMap);
   }
 
-  function autoLocate() {
-    if (!navigator.geolocation) return;
+  function setStatus(txt) {
+    const el = document.getElementById("locate-status");
+    if (el) el.textContent = txt;
+  }
+
+  async function locateUser() {
+    const btn = document.getElementById("locate-btn");
+    if (!navigator.geolocation) {
+      setStatus("⚠️ อุปกรณ์นี้ไม่รองรับ GPS");
+      return;
+    }
+    btn.disabled = true;
+    btn.style.opacity = "0.6";
+    setStatus("กำลังขอตำแหน่ง...");
+
     navigator.geolocation.getCurrentPosition(
       async pos => {
         userPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
         setUserMarker();
-        // Center map on user + fetch real vets from OpenStreetMap
         if (leafMap) leafMap.setView([userPos.lat, userPos.lng], 13);
-        await fetchNearbyVetsOSM(userPos.lat, userPos.lng);
+        setStatus(`ตำแหน่งของคุณ: ${userPos.lat.toFixed(4)}, ${userPos.lng.toFixed(4)} — กำลังค้นหา รพ. จริงรอบตัว...`);
+        const count = await fetchNearbyVetsOSM(userPos.lat, userPos.lng);
+        if (count > 0) {
+          setStatus(`✅ พบ รพ.สัตว์จริง ${count} แห่งใน OpenStreetMap รอบตัวคุณ`);
+        } else {
+          setStatus(`ไม่พบ รพ. ใน OSM รัศมี 5 กม. — แสดงข้อมูลตัวอย่าง`);
+        }
+        btn.disabled = false;
+        btn.style.opacity = "1";
         applyFilter();
       },
-      () => {}
+      err => {
+        setStatus(`⚠️ ไม่สามารถระบุตำแหน่งได้: ${err.message} (กรุณาเปิด location ใน settings)`);
+        btn.disabled = false;
+        btn.style.opacity = "1";
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
     );
   }
 
   // --- Query real nearby veterinary clinics from OpenStreetMap (Overpass API) ---
-  async function fetchNearbyVetsOSM(lat, lng, radiusKm = 5) {
-    // Overpass QL: find amenity=veterinary within radius
+  async function fetchNearbyVetsOSM(lat, lng, radiusKm = 10) {
     const radius = radiusKm * 1000;
     const query = `
-      [out:json][timeout:15];
+      [out:json][timeout:20];
       (
         node["amenity"="veterinary"](around:${radius},${lat},${lng});
         way["amenity"="veterinary"](around:${radius},${lat},${lng});
-        node["shop"="pet"](around:${radius},${lat},${lng});
+        node["healthcare"="veterinary"](around:${radius},${lat},${lng});
+        way["healthcare"="veterinary"](around:${radius},${lat},${lng});
       );
       out center tags;
     `.trim();
 
-    try {
-      const res = await fetch("https://overpass-api.de/api/interpreter", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: "data=" + encodeURIComponent(query),
-      });
-      if (!res.ok) throw new Error("Overpass HTTP " + res.status);
-      const json = await res.json();
-      const osmVets = (json.elements || []).map((el, i) => {
-        const t = el.tags || {};
-        const elat = el.lat || el.center?.lat;
-        const elng = el.lon || el.center?.lon;
-        if (!elat || !elng) return null;
-        const openHours = t.opening_hours || "";
-        const is24h = /24\/7|24h|24 ?ชม/i.test(openHours);
-        return {
-          id: 10000 + i,  // avoid conflict with DB IDs
-          name: t.name || t["name:th"] || t["name:en"] || "คลินิกสัตวแพทย์",
-          address: t["addr:full"] || t["addr:street"] || t["addr:district"] || "",
-          district: t["addr:district"] || "",
-          province: t["addr:province"] || "",
-          phone: t.phone || t["contact:phone"] || "",
-          latitude: elat,
-          longitude: elng,
-          is_24h: is24h,
-          accepts_emergency: t.emergency === "yes",
-          _source: "osm",
-          _hours: openHours,
-        };
-      }).filter(Boolean);
+    // Try 3 Overpass mirrors in case one is down
+    const mirrors = [
+      "https://overpass-api.de/api/interpreter",
+      "https://overpass.kumi.systems/api/interpreter",
+      "https://overpass.openstreetmap.ru/api/interpreter",
+    ];
 
-      if (osmVets.length > 0) {
-        // Replace allVets with OSM data (real nearby clinics)
-        allVets = osmVets;
-        console.log(`[findvet] Loaded ${osmVets.length} real vets from OSM`);
+    for (const url of mirrors) {
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: "data=" + encodeURIComponent(query),
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const json = await res.json();
+        const osmVets = (json.elements || []).map((el, i) => {
+          const t = el.tags || {};
+          const elat = el.lat || el.center?.lat;
+          const elng = el.lon || el.center?.lon;
+          if (!elat || !elng) return null;
+          const openHours = t.opening_hours || "";
+          const is24h = /24\/7|24h|24 ?ชม/i.test(openHours);
+          return {
+            id: 10000 + i,
+            name: t["name:th"] || t.name || t["name:en"] || "คลินิกสัตวแพทย์",
+            address: t["addr:full"] || t["addr:street"] || "",
+            district: t["addr:district"] || t["addr:suburb"] || "",
+            province: t["addr:province"] || t["addr:city"] || "",
+            phone: t.phone || t["contact:phone"] || "",
+            latitude: elat,
+            longitude: elng,
+            is_24h: is24h,
+            accepts_emergency: t.emergency === "yes",
+            _source: "osm",
+            _hours: openHours,
+          };
+        }).filter(Boolean);
+
+        if (osmVets.length > 0) {
+          allVets = osmVets;
+          console.log(`[findvet] Loaded ${osmVets.length} real vets from OSM via ${url}`);
+        } else {
+          console.log(`[findvet] OSM returned 0 vets in ${radiusKm} km`);
+        }
+        return osmVets.length;
+      } catch (e) {
+        console.warn(`[findvet] Mirror ${url} failed:`, e.message);
+        continue;
       }
-    } catch (e) {
-      console.warn("[findvet] Overpass query failed — keeping fallback DB data:", e);
     }
+    console.warn("[findvet] All Overpass mirrors failed — keeping DB data");
+    return 0;
   }
 
   function recompute() {
@@ -431,7 +478,6 @@
 
   try {
     allVets = await DW.api.get("/api/vets");
-    // ใช้พิกัดใจกลาง Bangkok เป็น default ก่อนได้ GPS จริง
     allVets.forEach(v => {
       if (v.latitude && v.longitude) {
         v._dist = haversine(13.7563, 100.5018, v.latitude, v.longitude);
@@ -441,7 +487,13 @@
     $("#loading").innerHTML = "";
   }
   applyFilter();
-  autoLocate();
+
+  // Attach locate button
+  document.getElementById("locate-btn").onclick = locateUser;
+
+  // Auto-trigger on page load (silent — if denied, user can tap button)
+  setStatus("แตะปุ่มเพื่อใช้ตำแหน่งปัจจุบัน และดู รพ.สัตว์จริงรอบตัว");
+  setTimeout(() => locateUser(), 500);
 })();
 </script>
 </body>
