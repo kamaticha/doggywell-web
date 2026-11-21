@@ -308,9 +308,11 @@ def build_triage_flex(step) -> FlexMessage:
             "type": "box", "layout": "vertical", "spacing": "sm",
             "contents": [
                 {"type": "button", "style": "primary", "color": meta["color"],
-                 "action": {"type": "uri", "label": "🏥 ค้นหาคลินิกใกล้ฉัน", "uri": "https://line.me/R/app/placeholder"}},
+                 "action": {"type": "uri", "label": "🏥 ค้นหาคลินิกใกล้ฉัน",
+                            "uri": "https://doggywell-web-2.onrender.com/liff/findvet/"}},
                 {"type": "button", "style": "secondary",
-                 "action": {"type": "postback", "label": "🔄 ประเมินใหม่", "data": json.dumps({"action": "restart"})}},
+                 "action": {"type": "postback", "label": "🔄 ประเมินใหม่",
+                            "data": json.dumps({"action": "restart"})}},
             ],
         },
     }

@@ -189,7 +189,7 @@
     <svg class="ic"><use href="#i-clock"/></svg>24 ชม.
   </div>
   <div class="fchip" data-f="near">
-    <svg class="ic"><use href="#i-pin"/></svg>≤ 2 กม.
+    <svg class="ic"><use href="#i-pin"/></svg>ใกล้ที่สุด
   </div>
   <div class="fchip" data-f="fav">
     <svg class="ic"><use href="#i-star"/></svg>รายโปรด
@@ -452,7 +452,12 @@
     recompute();
     let list = allVets.slice();
     if (activeFilter === "24h")  list = list.filter(v => v.is_24h);
-    if (activeFilter === "near") list = list.filter(v => (v._dist ?? 99) <= 2);
+    if (activeFilter === "near") {
+      // "ใกล้" = ภายใน 5 กม. (เดิม 2 กม. เข้มเกินไป ไม่พบผลเลย)
+      list = list.filter(v => (v._dist ?? 99) <= 5);
+      // auto-fallback: ถ้าไม่พบ ใช้ 10 กม.
+      if (list.length === 0) list = allVets.filter(v => (v._dist ?? 99) <= 10);
+    }
     if (activeFilter === "fav")  list = list.filter(v => favs.has(v.id));
     render(list);
   }
