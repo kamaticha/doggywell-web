@@ -54,7 +54,9 @@ DEFAULT_SYMPTOMS = [
     dict(canonical="nosebleed",        category="tick", severity_weight=3,
          thai_terms=["เลือดกำเดา", "เลือดกำเดาไหล", "เลือดออกจมูก", "จมูกเลือดไหล"]),
     dict(canonical="dark_urine",       category="tick", severity_weight=3,
-         thai_terms=["ปัสสาวะสีน้ำโค้ก", "ฉี่สีเข้ม", "ฉี่สีน้ำตาล", "ฉี่สีแดง", "ปัสสาวะมีเลือด"]),
+         thai_terms=["ปัสสาวะสีน้ำโค้ก", "ฉี่สีน้ำโค้ก", "ฉี่สีโค้ก", "ปัสสาวะสีโค้ก",
+                     "ฉี่สีเข้ม", "ฉี่สีน้ำตาล", "ฉี่สีน้ำตาลเข้ม", "ฉี่สีแดง", "ฉี่สีดำ",
+                     "ปัสสาวะมีเลือด", "ฉี่มีเลือด", "ฉี่เป็นเลือด"]),
     dict(canonical="petechiae",        category="tick", severity_weight=3,
          thai_terms=["จุดจ้ำเลือด", "จ้ำเลือดใต้ผิว", "ผื่นแดงเล็กๆ", "จุดเลือดใต้ผิวหนัง"]),
 
