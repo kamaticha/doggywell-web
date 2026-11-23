@@ -300,14 +300,16 @@ DEFAULT_RULES: list[dict] = [
 
     # ==================== PARVOVIRUS ====================
     # R-PARVO-1: bloody_vomit + bloody_diarrhea + puppy + not_vaccinated
+    # + confirm with Q_CAN_EAT + Q_LETHARGY_LEVEL (severity markers)
     dict(code="R-PARVO-1", disease="Parvovirus", triage_level="RED", priority=2,
          conditions=[
              {"type": "symptom", "key": "bloody_vomit"},
              {"type": "symptom", "key": "bloody_diarrhea"},
              {"type": "answer", "key": "Q_AGE_MONTHS", "op": "lt", "value": 12},
              {"type": "answer", "key": "Q_VACCINATED", "op": "eq", "value": "no"},
+             {"type": "answer", "key": "Q_CAN_EAT", "op": "eq", "value": "no"},
          ],
-         questions=["Q_AGE_MONTHS", "Q_VACCINATED"],
+         questions=["Q_AGE_MONTHS", "Q_VACCINATED", "Q_CAN_EAT"],
          recommendation_th=REC_RED + " สงสัย Canine Parvovirus — โรคติดต่อร้ายแรง! กักแยกจากสุนัขตัวอื่น",
          reference_citation="Decaro & Buonavoglia 2012; AAHA Parvovirus guidelines"),
     # R-PARVO-2: vomit+diarrhea+puppy+not_vaccinated+dehydrated
@@ -333,14 +335,15 @@ DEFAULT_RULES: list[dict] = [
          recommendation_th=REC_RED,
          reference_citation="AAHA Parvovirus guidelines"),
     # R-PARVO-4: bloody_diarrhea + puppy + not_vaccinated = classic Parvo
-    # (ท้องเสียเลือดในลูกหมาที่ไม่ได้ฉีดวัคซีน = red flag แม้อ้วกไม่มาก)
+    # + confirm with Q_LETHARGY_LEVEL (severe lethargy = red flag)
     dict(code="R-PARVO-4", disease="Parvovirus", triage_level="RED", priority=2,
          conditions=[
              {"type": "symptom", "key": "bloody_diarrhea"},
              {"type": "answer", "key": "Q_AGE_MONTHS", "op": "lt", "value": 12},
              {"type": "answer", "key": "Q_VACCINATED", "op": "eq", "value": "no"},
+             {"type": "answer", "key": "Q_LETHARGY_LEVEL", "op": "in", "value": ["mild", "severe"]},
          ],
-         questions=["Q_AGE_MONTHS", "Q_VACCINATED"],
+         questions=["Q_AGE_MONTHS", "Q_VACCINATED", "Q_LETHARGY_LEVEL"],
          recommendation_th=(REC_RED +
              " ท้องเสียเลือดในลูกสุนัขที่ไม่ได้ฉีดวัคซีน = สงสัย Canine Parvovirus "
              "ซึ่งมีอัตราตายสูง ควรกักแยกจากสุนัขตัวอื่นและรีบพาไปทันที"),
@@ -375,15 +378,16 @@ DEFAULT_RULES: list[dict] = [
          questions=["Q_AGE_MONTHS", "Q_VACCINATED"],
          recommendation_th=REC_ORANGE + " ลูกสุนัขไม่ได้ฉีดวัคซีน + อาเจียน = เสี่ยง Parvo",
          reference_citation=""),
-    # R-PARVO-5: อ้วก ≥ 5 ครั้งใน 24 ชม + puppy + not_vacc = severe GI in puppy, suspect Parvo
+    # R-PARVO-5: อ้วก ≥ 5 ครั้งใน 24 ชม + puppy + not_vacc + ไม่กิน/ซึมมาก
     dict(code="R-PARVO-5", disease="Parvovirus", triage_level="RED", priority=2,
          conditions=[
              {"type": "symptom", "key": "vomit"},
              {"type": "answer", "key": "Q_VOMIT_FREQ", "op": "ge", "value": 5},
              {"type": "answer", "key": "Q_AGE_MONTHS", "op": "lt", "value": 12},
              {"type": "answer", "key": "Q_VACCINATED", "op": "eq", "value": "no"},
+             {"type": "answer", "key": "Q_CAN_EAT", "op": "eq", "value": "no"},
          ],
-         questions=["Q_VOMIT_FREQ", "Q_AGE_MONTHS", "Q_VACCINATED"],
+         questions=["Q_VOMIT_FREQ", "Q_AGE_MONTHS", "Q_VACCINATED", "Q_CAN_EAT"],
          recommendation_th=(REC_RED +
              " อ้วกมากกว่า 5 ครั้งในลูกสุนัขที่ไม่ได้ฉีดวัคซีน = สงสัย Parvo "
              "เสี่ยงต่อภาวะขาดน้ำ/hypoglycemia รุนแรง"),
