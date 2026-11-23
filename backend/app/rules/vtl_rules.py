@@ -179,6 +179,19 @@ DEFAULT_RULES: list[dict] = [
          questions=["Q_DURATION_HOT"],
          recommendation_th=REC_RED,
          reference_citation="Ruys et al. 2012"),
+    # R-HEAT-4: panting + hot env ≥30min + CANNOT stand
+    # = suspected heat stroke with collapse → ER immediately
+    dict(code="R-HEAT-4", disease="HeatStroke", triage_level="RED", priority=2,
+         conditions=[
+             {"type": "any_symptom", "keys": ["panting", "heavy_panting"]},
+             {"type": "answer", "key": "Q_DURATION_HOT", "op": "ge", "value": 30},
+             {"type": "answer", "key": "Q_CAN_STAND", "op": "eq", "value": "no"},
+         ],
+         questions=["Q_DURATION_HOT", "Q_CAN_STAND"],
+         recommendation_th=(REC_RED +
+             " สุนัขยืนไม่ได้ในสภาพร้อนจัด = สงสัย Heat Stroke รุนแรง "
+             "มีภาวะ CV/neurological compromise — ให้ลดอุณหภูมิทันทีและพาส่ง รพ.ด่วน"),
+         reference_citation="Bruchim et al. 2017; Hall et al. 2020"),
 
     # O-HEAT-1
     dict(code="O-HEAT-1", disease="HeatStroke", triage_level="ORANGE", priority=3,

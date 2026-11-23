@@ -113,10 +113,21 @@ class RuleEngine:
         """
         Returns (best_match, candidates_awaiting_questions).
 
-        best_match     : the first fully-passing rule (highest priority).
-        candidates     : rules that didn't fail outright but need more answers.
+        Logic:
+          1. Iterate ALL rules in priority order (lower priority = more urgent).
+          2. Collect first fully-matching rule as `best_match`.
+          3. Collect candidates (partial match, needs answers) that have
+             STRICTLY HIGHER priority than best_match.
+          4. If any higher-priority candidate exists → return (None, candidates)
+             so the engine asks their questions first (so we don't under-triage
+             by accepting a lower-priority match prematurely).
+          5. Else → return (best_match, remaining candidates).
         """
-        candidates: list[RuleResult] = []
+        best_match: RuleResult | None = None
+        best_priority = 999
+        higher_candidates: list[RuleResult] = []
+        same_or_lower_candidates: list[RuleResult] = []
+
         for rule in self.rules:
             missing: list[str] = []
             failed = False
@@ -129,40 +140,49 @@ class RuleEngine:
                 if verdict == "pass":
                     matched += 1
                 elif verdict == "unknown":
-                    # The question that would resolve this condition
                     q = cond.get("question_code") or _derive_question(cond)
                     if q:
                         missing.append(q)
             if failed:
                 continue
 
+            rule_priority = rule.get("priority", 5)
+
             if not missing:
-                return (
-                    RuleResult(
+                # Fully matches — first one (highest priority) wins
+                if best_match is None:
+                    best_match = RuleResult(
                         rule_code=rule["code"],
                         disease=rule.get("disease", ""),
                         triage_level=rule["triage_level"],
                         recommendation_th=rule.get("recommendation_th", ""),
                         matched_conditions=matched,
                         status="match",
-                    ),
-                    [],
-                )
+                    )
+                    best_priority = rule_priority
+                continue
 
-            # Partial — still viable but needs answers
-            candidates.append(
-                RuleResult(
-                    rule_code=rule["code"],
-                    disease=rule.get("disease", ""),
-                    triage_level=rule["triage_level"],
-                    recommendation_th=rule.get("recommendation_th", ""),
-                    matched_conditions=matched,
-                    missing_questions=missing,
-                    status="candidate",
-                )
+            # Partial — classify by priority relative to best_match
+            candidate = RuleResult(
+                rule_code=rule["code"],
+                disease=rule.get("disease", ""),
+                triage_level=rule["triage_level"],
+                recommendation_th=rule.get("recommendation_th", ""),
+                matched_conditions=matched,
+                missing_questions=missing,
+                status="candidate",
             )
+            if rule_priority < best_priority:
+                higher_candidates.append(candidate)
+            else:
+                same_or_lower_candidates.append(candidate)
 
-        return (None, candidates)
+        # If higher-priority candidates exist → ask those questions FIRST
+        # (prevents under-triage: e.g. accepting YELLOW while ORANGE could still win)
+        if higher_candidates:
+            return (None, higher_candidates)
+
+        return (best_match, same_or_lower_candidates)
 
     def next_question(self, candidates: list[RuleResult]) -> str | None:
         """Pick the next question that unlocks the most candidates."""
