@@ -46,7 +46,9 @@ DEFAULT_QUESTIONS: list[dict] = [
          related_rules=["R-PARVO-1", "O-PARVO-1", "Y-PARVO-1"]),
 
     dict(code="Q_CAN_EAT", text_th="สุนัขยังกินข้าว/กินน้ำได้ไหมครับ?",
-         answer_type="yes_no", priority=4,
+         answer_type="choice", priority=4,
+         choices=[{"label": "ยังกินได้", "value": "yes"},
+                  {"label": "ไม่กิน/กินไม่ได้", "value": "no"}],
          related_rules=["O-PARVO-1", "Y-PARVO-1", "Y-PARVO-2"]),
 
     dict(code="Q_DEHYDRATED", text_th="สังเกตเห็นอาการขาดน้ำไหมครับ? (เหงือกแห้ง ตาโหล ผิวหนังเด้งช้า)",
