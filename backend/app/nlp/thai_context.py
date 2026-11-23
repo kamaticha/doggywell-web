@@ -135,9 +135,12 @@ def extract_age_months(text: str) -> int | None:
         if n is not None:
             return int(n * 12 + (6 if half else 0))
 
-    # Fallback: just "ลูกหมา" with no number → assume 3 months (ยังเล็ก)
-    if puppy_hint:
-        return 3
+    # Note: เดิม "ลูกหมา" โดยไม่ระบุจำนวนจะ auto-set เป็น 3 เดือน
+    # แต่ถูกเอาออกเพื่อให้บอทถาม Q_AGE_MONTHS กลับเสมอ
+    # (puppy symptom ยังถูก extract ได้ตาม symptom dict — ใช้กับกฎที่เช็ค type: symptom)
+    # ถ้าต้องการให้กลับไป auto เอา comment ด้านล่างออก:
+    # if puppy_hint:
+    #     return 3
 
     return None
 
