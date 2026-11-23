@@ -479,8 +479,10 @@ DEFAULT_RULES: list[dict] = [
          reference_citation="Köster et al. 2015 (Canine Babesiosis)"),
 
     # O-TICK-1: tick exposure + pale_gums (any amount, now or recently)
+    # REQUIRES at least one tick-related symptom to anchor this rule
     dict(code="O-TICK-1", disease="TickBorne", triage_level="ORANGE", priority=3,
          conditions=[
+             {"type": "any_symptom", "keys": ["tick_infestation", "pale_gums", "nosebleed", "lethargy"]},
              {"type": "answer", "key": "Q_TICK_PRESENT", "op": "in", "value": ["many", "past", "few"]},
              {"type": "answer", "key": "Q_GUM_COLOR", "op": "eq", "value": "pale"},
          ],

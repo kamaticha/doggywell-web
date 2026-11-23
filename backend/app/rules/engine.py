@@ -162,6 +162,12 @@ class RuleEngine:
                     best_priority = rule_priority
                 continue
 
+            # Safety: a rule must have at least ONE condition already passing
+            # (i.e. some symptom/context evidence) to be a viable candidate.
+            # Prevents "answer-only" rules from hijacking the conversation.
+            if matched == 0:
+                continue
+
             # Partial — classify by priority relative to best_match
             candidate = RuleResult(
                 rule_code=rule["code"],
