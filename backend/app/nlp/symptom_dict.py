@@ -51,6 +51,9 @@ DEFAULT_SYMPTOMS = [
     # ========== Tick / Blood-borne ==========
     dict(canonical="tick_infestation", category="tick", severity_weight=2,
          thai_terms=["เห็บ", "เห็บเต็มตัว", "เห็บเยอะ", "มีเห็บ", "เห็บติด"]),
+    dict(canonical="scratching",       category="tick", severity_weight=1,
+         thai_terms=["เกา", "คัน", "เกาตัว", "เกาเยอะ", "คันเยอะ", "คันมาก",
+                     "เกาหู", "เกาคัน", "คันตัว", "คันทั้งตัว"]),
     dict(canonical="nosebleed",        category="tick", severity_weight=3,
          thai_terms=["เลือดกำเดา", "เลือดกำเดาไหล", "เลือดออกจมูก", "จมูกเลือดไหล"]),
     dict(canonical="dark_urine",       category="tick", severity_weight=3,

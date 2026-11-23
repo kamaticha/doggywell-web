@@ -569,4 +569,28 @@ DEFAULT_RULES: list[dict] = [
          questions=["Q_TICK_PRESENT"],
          recommendation_th=REC_GREEN,
          reference_citation=""),
+
+    # G-TICK-3: scratching only (flea/tick dermatitis — common in Thai climate)
+    dict(code="G-TICK-3", disease="TickBorne", triage_level="GREEN", priority=5,
+         conditions=[
+             {"type": "symptom", "key": "scratching"},
+             {"type": "symptom", "key": "lethargy", "op": "absent"},
+             {"type": "symptom", "key": "pale_gums", "op": "absent"},
+             {"type": "symptom", "key": "nosebleed", "op": "absent"},
+         ],
+         questions=[],
+         recommendation_th=(REC_GREEN +
+             " สงสัย flea/tick dermatitis — ใช้ยาป้องกันเห็บหมัดทุกเดือน "
+             "อาบน้ำสม่ำเสมอ ถ้ายังเกาคันไม่หายใน 2 สัปดาห์ให้ปรึกษาสัตวแพทย์"),
+         reference_citation="Dryden 2009 (Flea dermatitis in dogs)"),
+
+    # Y-TICK-4: scratching + lethargy = systemic sign, possibly severe infestation
+    dict(code="Y-TICK-4", disease="TickBorne", triage_level="YELLOW", priority=4,
+         conditions=[
+             {"type": "symptom", "key": "scratching"},
+             {"type": "symptom", "key": "lethargy"},
+         ],
+         questions=[],
+         recommendation_th=REC_YELLOW + " เกาคัน + ซึม อาจเป็นปฏิกิริยาจากเห็บหมัดรุนแรง",
+         reference_citation=""),
 ]
