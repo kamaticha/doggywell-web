@@ -14,7 +14,11 @@ def test_critical_seizure_overrides_all():
 def test_classic_parvo_puppy():
     ctx = EvaluationContext(
         symptoms={"bloody_vomit", "bloody_diarrhea", "lethargy"},
-        answers={"Q_AGE_MONTHS": 2, "Q_VACCINATED": "no"},
+        answers={
+            "Q_AGE_MONTHS": 2,
+            "Q_VACCINATED": "no",
+            "Q_CAN_EAT": "no",
+        },
     )
     best, _ = RuleEngine(DEFAULT_RULES).evaluate(ctx)
     assert best is not None
