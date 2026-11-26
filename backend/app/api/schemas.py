@@ -15,7 +15,6 @@ class DogBase(BaseModel):
     is_brachycephalic: bool = False
     is_vaccinated: bool = False
     is_pregnant: bool = False
-    has_chronic_disease: bool = False
 
 
 class DogCreate(DogBase):

@@ -17,4 +17,3 @@ class VetHospital(Base):
     longitude: Mapped[float | None] = mapped_column(Float, nullable=True)
     is_24h: Mapped[bool] = mapped_column(Boolean, default=False)
     accepts_emergency: Mapped[bool] = mapped_column(Boolean, default=True)
-    google_place_id: Mapped[str] = mapped_column(String(128), default="")

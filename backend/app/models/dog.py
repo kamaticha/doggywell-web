@@ -20,7 +20,6 @@ class Dog(Base):
     is_brachycephalic: Mapped[bool] = mapped_column(Boolean, default=False)  # ปั๊ก, บูลด็อก
     is_vaccinated: Mapped[bool] = mapped_column(Boolean, default=False)
     is_pregnant: Mapped[bool] = mapped_column(Boolean, default=False)
-    has_chronic_disease: Mapped[bool] = mapped_column(Boolean, default=False)
 
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
