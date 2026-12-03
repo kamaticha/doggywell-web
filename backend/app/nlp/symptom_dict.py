@@ -75,11 +75,6 @@ DEFAULT_SYMPTOMS = [
     dict(canonical="not_vaccinated",   category="general", severity_weight=2,
          thai_terms=["ไม่ได้ฉีดวัคซีน", "ไม่ฉีดวัคซีน", "ยังไม่ฉีด", "ไม่ได้ฉีด"]),
 
-
-# ========== GI (gastrointestinal) ==========
-     dict(canonical="constipation",     category="gi", severity_weight=2,
-          thai_terms=["ท้องผูก", "ขี้ไม่ออก", "ถ่ายไม่ออก", "เบ่งขี้ไม่ออก", 
-                 "หลายวันไม่ถ่าย", "อึไม่ออก", "ขี้แห้งแข็ง"]),
 ]
 
 

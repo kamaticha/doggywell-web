@@ -607,25 +607,5 @@ DEFAULT_RULES: list[dict] = [
          recommendation_th=REC_YELLOW + " เกาคัน + ซึม อาจเป็นปฏิกิริยาจากเห็บหมัดรุนแรง",
          reference_citation=""),
 
-         # ==================== CONSTIPATION ====================
-# Y-GI-CONSTIP: ท้องผูก 1-3 วัน (ยังไม่เร่งด่วนมาก)
-dict(code="Y-GI-CONSTIP", disease="Constipation", triage_level="YELLOW", priority=4,
-     conditions=[
-         {"type": "symptom", "key": "constipation"},
-         {"type": "answer", "key": "Q_CONSTIPATION_DAYS", "op": "lt", "value": 5},
-     ],
-     questions=["Q_CONSTIPATION_DAYS"],
-     recommendation_th=REC_YELLOW + " เพิ่มน้ำดื่ม + อาหารเส้นใย ถ้าเกิน 3 วันให้พบสัตวแพทย์",
-     reference_citation="Washabau 2001 (Canine constipation)"),
 
-# R-GI-CONSTIP: ท้องผูก >3 วัน + อ้วก = megacolon risk
-dict(code="R-GI-CONSTIP", disease="Constipation", triage_level="RED", priority=2,
-     conditions=[
-         {"type": "symptom", "key": "constipation"},
-         {"type": "any_symptom", "keys": ["vomit", "lethargy"]},
-         {"type": "answer", "key": "Q_CONSTIPATION_DAYS", "op": "ge", "value": 5},
-     ],
-     questions=["Q_CONSTIPATION_DAYS"],
-     recommendation_th=REC_RED + " ท้องผูกเกิน 3 วัน + อ้วก/ซึม = เสี่ยง megacolon/obstruction",
-     reference_citation="Washabau 2001; Silverstein & Hopper 2015"),
 ]
