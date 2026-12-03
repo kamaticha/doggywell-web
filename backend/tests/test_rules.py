@@ -55,3 +55,39 @@ def test_green_default_when_no_match():
     best, candidates = RuleEngine(DEFAULT_RULES).evaluate(ctx)
     # With no symptoms, nothing matches; candidates likely empty
     assert best is None
+
+
+
+
+
+
+
+
+def test_constipation_mild():
+    """ท้องผูก 2 วัน → YELLOW"""
+    ctx = EvaluationContext(
+        symptoms={"constipation"},
+        answers={"Q_CONSTIPATION_DAYS": 3},
+    )
+    best, _ = RuleEngine(DEFAULT_RULES).evaluate(ctx)
+    assert best is not None
+    assert best.triage_level == "YELLOW"
+    assert best.disease == "Constipation"
+
+
+def test_constipation_severe_with_vomit():
+    """ท้องผูก 5 วัน + อ้วก → RED"""
+    ctx = EvaluationContext(
+        symptoms={"constipation", "vomit"},
+        answers={"Q_CONSTIPATION_DAYS": 5},
+    )
+    best, _ = RuleEngine(DEFAULT_RULES).evaluate(ctx)
+    assert best is not None
+    assert best.triage_level == "RED"
+    assert best.disease == "Constipation"
+
+
+def test_nlp_extracts_constipation():
+    """เช็คว่า NLP จับ 'ขี้ไม่ออก' เป็น constipation ได้"""
+    out = extract_symptoms("หมาขี้ไม่ออก 3 วันแล้ว")
+    assert "constipation" in out

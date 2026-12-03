@@ -120,6 +120,19 @@ DEFAULT_QUESTIONS: list[dict] = [
              {"label": "ไม่รู้สาเหตุชัดเจน",          "value": "unknown"},
          ],
          related_rules=["G-HEAT-1", "G-HEAT-2", "Y-HEAT-UNKNOWN"]),
+
+
+
+     dict(code="Q_CONSTIPATION_DAYS", 
+     text_th="สุนัขไม่ถ่ายอุจจาระมากี่วันแล้วครับ?",
+     answer_type="choice", 
+     priority=4,
+     choices=[
+         {"label": "1 วัน",            "value": 1},
+         {"label": "2-3 วัน",         "value": 3},
+         {"label": "มากกว่า 3 วัน",   "value": 5},
+     ],
+     related_rules=["Y-GI-CONSTIP", "R-GI-CONSTIP"]),
 ]
 
 
@@ -330,8 +343,8 @@ DEFAULT_RULES: list[dict] = [
     dict(code="R-PARVO-3", disease="Parvovirus", triage_level="RED", priority=2,
          conditions=[
              {"type": "symptom", "key": "bloody_diarrhea"},
-             {"type": "answer", "key": "Q_VOMIT_FREQ", "op": "ge", "value": 5},
-             {"type": "answer", "key": "Q_AGE_MONTHS", "op": "lt", "value": 12},
+             {"type": "answer", "key": "Q_VOMIT_FREQ", "op": "ge", "value": 5}, # op: "ge" = greater or equal (≥)
+             {"type": "answer", "key": "Q_AGE_MONTHS", "op": "lt", "value": 12}, # op: "lt" = less than (<)
          ],
          questions=["Q_VOMIT_FREQ", "Q_AGE_MONTHS"],
          recommendation_th=REC_RED,
@@ -593,4 +606,26 @@ DEFAULT_RULES: list[dict] = [
          questions=[],
          recommendation_th=REC_YELLOW + " เกาคัน + ซึม อาจเป็นปฏิกิริยาจากเห็บหมัดรุนแรง",
          reference_citation=""),
+
+         # ==================== CONSTIPATION ====================
+# Y-GI-CONSTIP: ท้องผูก 1-3 วัน (ยังไม่เร่งด่วนมาก)
+dict(code="Y-GI-CONSTIP", disease="Constipation", triage_level="YELLOW", priority=4,
+     conditions=[
+         {"type": "symptom", "key": "constipation"},
+         {"type": "answer", "key": "Q_CONSTIPATION_DAYS", "op": "lt", "value": 5},
+     ],
+     questions=["Q_CONSTIPATION_DAYS"],
+     recommendation_th=REC_YELLOW + " เพิ่มน้ำดื่ม + อาหารเส้นใย ถ้าเกิน 3 วันให้พบสัตวแพทย์",
+     reference_citation="Washabau 2001 (Canine constipation)"),
+
+# R-GI-CONSTIP: ท้องผูก >3 วัน + อ้วก = megacolon risk
+dict(code="R-GI-CONSTIP", disease="Constipation", triage_level="RED", priority=2,
+     conditions=[
+         {"type": "symptom", "key": "constipation"},
+         {"type": "any_symptom", "keys": ["vomit", "lethargy"]},
+         {"type": "answer", "key": "Q_CONSTIPATION_DAYS", "op": "ge", "value": 5},
+     ],
+     questions=["Q_CONSTIPATION_DAYS"],
+     recommendation_th=REC_RED + " ท้องผูกเกิน 3 วัน + อ้วก/ซึม = เสี่ยง megacolon/obstruction",
+     reference_citation="Washabau 2001; Silverstein & Hopper 2015"),
 ]
