@@ -57,6 +57,20 @@ def test_green_default_when_no_match():
     assert best is None
 
 
+def test_unknown_when_out_of_scope_symptom():
+    """อาการนอกขอบเขต (เช่น โรคฟัน โรคตา) → ไม่มี candidate → UNKNOWN fallback
+
+    ในระบบจริง dialogue_manager จะ handle กรณีนี้โดยคืน triage_level='UNKNOWN'
+    (เพิ่มขึ้นเพื่อความปลอดภัย ไม่ fallback เป็น GREEN ที่อาจอันตราย)
+    Test นี้ยืนยันว่า Rule Engine คืน best=None และ candidates=[] เมื่อไม่มีกฎที่เข้า
+    """
+    # อาการ 'eye_swelling' ไม่มีในระบบ (3 โรคปัจจุบัน)
+    ctx = EvaluationContext(symptoms={"eye_swelling_fake"}, answers={})
+    best, candidates = RuleEngine(DEFAULT_RULES).evaluate(ctx)
+    assert best is None
+    assert candidates == []
+
+
 
 
 

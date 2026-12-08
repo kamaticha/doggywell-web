@@ -15,10 +15,11 @@ from ..nlp.symptom_dict import DEFAULT_SYMPTOMS
 
 
 TRIAGE_META = {
-    "RED":    {"color": "#E53935", "emoji": "🔴", "label": "ฉุกเฉิน"},
-    "ORANGE": {"color": "#FB8C00", "emoji": "🟠", "label": "เร่งด่วน"},
-    "YELLOW": {"color": "#FDD835", "emoji": "🟡", "label": "ควรไปพบ"},
-    "GREEN":  {"color": "#43A047", "emoji": "🟢", "label": "ไม่เร่งด่วน"},
+    "RED":     {"color": "#E53935", "emoji": "🔴", "label": "ฉุกเฉิน"},
+    "ORANGE":  {"color": "#FB8C00", "emoji": "🟠", "label": "เร่งด่วน"},
+    "YELLOW":  {"color": "#FDD835", "emoji": "🟡", "label": "ควรไปพบ"},
+    "GREEN":   {"color": "#43A047", "emoji": "🟢", "label": "ไม่เร่งด่วน"},
+    "UNKNOWN": {"color": "#757575", "emoji": "⚪", "label": "ไม่สามารถประเมินได้"},
 }
 
 
@@ -186,7 +187,7 @@ def build_history_carousel(assessments: list, dog_map: dict) -> FlexMessage:
 
     bubbles = []
     for a in assessments[:10]:
-        meta = TRIAGE_META.get(a.triage_level, TRIAGE_META["GREEN"])
+        meta = TRIAGE_META.get(a.triage_level, TRIAGE_META["UNKNOWN"])
         when = a.created_at.strftime("%d/%m/%y %H:%M")
         bubbles.append({
             "type": "bubble", "size": "kilo",
@@ -270,15 +271,37 @@ def build_quick_reply_message(step) -> TextMessage:
 
 
 def build_triage_flex(step) -> FlexMessage:
-    """Build a Flex 'result' card based on triage level."""
+    """Build a Flex 'result' card based on triage level.
+
+    UNKNOWN level = ระบบระบุโรคไม่ได้ → ใช้สีเทา + แนะนำพบสัตวแพทย์โดยตรง
+    """
     d = step.data or {}
-    level = d.get("triage_level", "GREEN")
-    meta = TRIAGE_META[level]
+    level = d.get("triage_level", "UNKNOWN")
+    meta = TRIAGE_META.get(level, TRIAGE_META["UNKNOWN"])
     raw_syms = d.get("symptoms", []) or []
     symptoms_th = ", ".join(_th_symptom(s) for s in raw_syms) if raw_syms else "-"
     recommendation = d.get("recommendation", "")
     disease = _th_disease(d.get("disease", ""))
     rule_code = d.get("rule_code", "")
+
+    is_unknown = level == "UNKNOWN"
+    # Header subtitle: UNKNOWN → ไม่แสดง "สงสัย" เพราะยังไม่รู้
+    header_subtitle = (
+        "แนะนำปรึกษาสัตวแพทย์เพื่อตรวจโดยตรง"
+        if is_unknown
+        else f"สงสัย: {disease or '-'}"
+    )
+    # Body section label
+    disease_section_label = "สถานะ" if is_unknown else "อาการที่ตรวจพบ"
+    disease_section_text = (
+        "ระบบยังไม่สามารถระบุโรคที่เกี่ยวข้องได้จากข้อมูลที่ให้มา"
+        if is_unknown
+        else symptoms_th
+    )
+    # Primary button: UNKNOWN → พบสัตวแพทย์ / อื่น ๆ → ค้นหาคลินิก
+    primary_button_label = (
+        "🏥 พบสัตวแพทย์โดยตรง" if is_unknown else "🏥 ค้นหาคลินิกใกล้ฉัน"
+    )
 
     bubble = {
         "type": "bubble",
@@ -289,26 +312,27 @@ def build_triage_flex(step) -> FlexMessage:
             "contents": [
                 {"type": "text", "text": f"{meta['emoji']} ผลประเมิน: {meta['label']}",
                  "color": "#ffffff", "weight": "bold", "size": "lg"},
-                {"type": "text", "text": f"สงสัย: {disease or '-'}",
-                 "color": "#ffffff", "size": "sm", "margin": "sm"},
+                {"type": "text", "text": header_subtitle,
+                 "color": "#ffffff", "size": "sm", "margin": "sm", "wrap": True},
             ],
         },
         "body": {
             "type": "box", "layout": "vertical", "spacing": "md",
             "contents": [
-                {"type": "text", "text": "อาการที่ตรวจพบ", "weight": "bold", "size": "sm", "color": "#666666"},
-                {"type": "text", "text": symptoms_th, "wrap": True, "size": "sm"},
+                {"type": "text", "text": disease_section_label, "weight": "bold", "size": "sm", "color": "#666666"},
+                {"type": "text", "text": disease_section_text, "wrap": True, "size": "sm"},
                 {"type": "separator", "margin": "md"},
                 {"type": "text", "text": "คำแนะนำ", "weight": "bold", "size": "sm", "color": "#666666", "margin": "md"},
                 {"type": "text", "text": recommendation, "wrap": True, "size": "sm"},
-                {"type": "text", "text": f"Rule: {rule_code}", "size": "xxs", "color": "#aaaaaa", "margin": "md"},
+                {"type": "text", "text": f"Rule: {rule_code}" if rule_code else "Rule: -",
+                 "size": "xxs", "color": "#aaaaaa", "margin": "md"},
             ],
         },
         "footer": {
             "type": "box", "layout": "vertical", "spacing": "sm",
             "contents": [
                 {"type": "button", "style": "primary", "color": meta["color"],
-                 "action": {"type": "uri", "label": "🏥 ค้นหาคลินิกใกล้ฉัน",
+                 "action": {"type": "uri", "label": primary_button_label,
                             "uri": "https://doggywell-web-2.onrender.com/liff/findvet/"}},
                 {"type": "button", "style": "secondary",
                  "action": {"type": "postback", "label": "🔄 ประเมินใหม่",

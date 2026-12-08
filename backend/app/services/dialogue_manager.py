@@ -300,18 +300,23 @@ class DialogueManager:
             )
 
         if not candidates:
-            # Nothing matches, nothing to ask → GREEN default
+            # Nothing matches, nothing to ask → UNKNOWN (ไม่เดาเป็น GREEN เพื่อความปลอดภัย)
+            # หลักการ Over-triage > Under-triage: ถ้าไม่แน่ใจ ให้แจ้งว่าไม่สามารถประเมินได้
+            # และแนะนำพบสัตวแพทย์โดยตรง แทนที่จะบอกว่า "ไม่เร่งด่วน" ซึ่งอาจเป็นอันตราย
             session.state = "DONE"
             self.db.commit()
             return DialogueStep(
                 kind="result",
-                text="อาการที่แจ้งไม่เข้ากับโรคที่ระบบประเมินได้ชัดเจน",
+                text="ระบบยังไม่สามารถประเมินอาการนี้ได้",
                 data={
-                    "triage_level": "GREEN",
+                    "triage_level": "UNKNOWN",
                     "disease": "Unknown",
                     "rule_code": "",
-                    "recommendation": ("ยังไม่พบสัญญาณเร่งด่วน แต่หากอาการยังไม่ดีขึ้น "
-                                       "ภายใน 24 ชม. แนะนำปรึกษาสัตวแพทย์"),
+                    "recommendation": (
+                        "ระบบยังไม่ครอบคลุมอาการที่คุณระบุ หรือข้อมูลไม่เพียงพอ "
+                        "ต่อการประเมินความเร่งด่วน เพื่อความปลอดภัยของน้องหมา "
+                        "แนะนำปรึกษาสัตวแพทย์โดยตรงเพื่อการวินิจฉัย"
+                    ),
                     "symptoms": session.extracted_symptoms,
                 },
             )
